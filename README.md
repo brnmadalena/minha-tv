@@ -2,6 +2,14 @@
 
 [Abrir site](https://brnmadalena.github.io/minha-tv/) · [APK direto para o Downloader](https://brnmadalena.github.io/minha-tv/tv.apk) · [Versões e fontes](https://github.com/brnmadalena/minha-tv/releases)
 
+## Nova interface Android TV — 1.7.0
+
+Interface da TV refeita no estilo dos apps de streaming: destaque em tela cheia com fundo do título, logo e sinopse, e fileiras de capas que deslizam pelo controle (Continuar assistindo, catálogos dos addons, Em alta, Por ano e gêneros).
+
+Menu lateral (seta para a esquerda) com Início, Filmes, Séries, TV ao Vivo, Agenda, Busca, Biblioteca e Minha conta. TV ao Vivo em grade com categorias. Página do título em tela cheia com Reproduzir/Continuar (escolhe a fonte sozinho), favoritar e Episódios/Fontes. Segure OK para abrir as opções do cartão.
+
+Mesma assinatura e mesmos dados: instale por cima da versão atual. Sem novas permissões. O site não foi alterado.
+
 ## Nitidez dos canais na TV — 1.6.4
 
 Corrigido o desfoque aplicado pelo fundo transparente da janela do player sobre o vídeo nativo. A correção abrange os canais diretos, incluindo Pluto TV, e mantém as opções sobre o vídeo sem aplicar esse filtro à transmissão.
