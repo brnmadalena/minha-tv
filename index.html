@@ -2608,7 +2608,9 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     }
     const providers = [...new Set(getEmbeds(e).map((x) => String(x.provider || '').replace(/\(.*?\)/g, '').trim()).filter(Boolean))];
     let status;
-    if (espn) status = espn.state === 'in' ? 'live' : espn.state === 'post' ? 'done' : 'next';
+    if (espn?.state === 'in') status = 'live';
+    else if (espn?.state === 'post' || espn?.completed || e.status === 'finished') status = 'done';
+    else if (espn) status = 'next';
     else if (e.status === 'live') status = 'live';
     else if (ts > now()) status = 'next';
     else if (now() - ts < 2.2 * 3600 && getEmbeds(e).length) status = 'live';
@@ -2633,7 +2635,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     return null;
   }
   function gameFromEspn(g) {
-    const status = g.state === 'in' ? 'live' : g.state === 'post' ? 'done' : 'next';
+    const status = g.state === 'in' ? 'live' : g.state === 'post' || g.completed ? 'done' : 'next';
     const ch = status === 'done' ? null : channelFor(g);
     if (ch) return { key: `es-${g.slug}-${g.id}`, ev: null, channel: ch, espn: g, title: g.title || `${g.home.full} x ${g.away.full}`, comp: g.leagueName, ts: g.ts, status, home: g.home, away: g.away, providers: [name(ch)], hasStream: true, solo: !!g.solo, sport: g.sport };
     return { key: `es-${g.slug}-${g.id}`, ev: null, espn: g, title: g.title || `${g.home.full} x ${g.away.full}`, comp: g.leagueName, ts: g.ts, status, home: g.home, away: g.away, providers: [], hasStream: false, solo: !!g.solo, sport: g.sport };
@@ -2768,6 +2770,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     if (changed || lastView !== view) { W.guideLimit = 120; W.gridLimit = 60; W.lastHTML = ''; if (view !== 'busca') window.scrollTo(0, 0); }
     lastView = view;
     if (view === 'agenda' || view === 'inicio' || view === 'jogo') loadBoards(ymd(new Date(Date.now() + W.day * 864e5)));
+    if (view === 'favoritos') loadBoards(ymd(new Date()));
     paint(true);
     if (view === 'jogo') refreshMatch();
   }
@@ -2810,15 +2813,36 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     el.querySelector('.ws-alert-x').addEventListener('click', () => { el.classList.add('is-out'); setTimeout(() => el.remove(), 300); });
     box.appendChild(el); setTimeout(() => { if (el.isConnected) { el.classList.add('is-out'); setTimeout(() => el.remove(), 300); } }, 5 * 60 * 1000);
   }
+  // Uma estimativa de duração ou uma falha da API não deve apagar um favorito.
+  function confirmedEnd(g) {
+    return g?.status === 'done' && (g.ev?.status === 'finished' || g.espn?.state === 'post' || g.espn?.completed);
+  }
+  function removeFinishedFavorites() {
+    if (!account.initialized || account.applying || account.syncing) return;
+    let changed = false;
+    for (const event of state.events) {
+      const key = 'event:' + event.id;
+      if (state.favorites.has(key) && confirmedEnd(gameFromEvent(event))) {
+        state.favorites.delete(key);
+        changed = true;
+      }
+    }
+    if (changed) persist('rdc.favorites', [...state.favorites]);
+  }
+  function expiredReminder(r, g, t) {
+    if (g?.status === 'live' || g?.status === 'next') return false;
+    return confirmedEnd(g) || (!state.busy && !espnBusy && t > r.ts + 3 * 3600);
+  }
   function checkRem() {
     let dirty = false; const t = now();
     for (const r of Object.values(Rem.list)) {
       const g = findGame(r.key); if (g && Math.abs(g.ts - r.ts) > 60) { r.ts = g.ts; dirty = true; }
-      if (t > r.ts + 3 * 3600) { delete Rem.list[r.key]; dirty = true; continue; }
+      if (expiredReminder(r, g, t)) { delete Rem.list[r.key]; dirty = true; continue; }
+      if (g?.status === 'done') continue;
       if (r.stage < 1 && t >= r.ts - LEAD && t < r.ts) { r.stage = 1; dirty = true; alertRem(r, false); }
       if (r.stage < 2 && t >= r.ts && t < r.ts + 30 * 60) { r.stage = 2; dirty = true; alertRem(r, true); }
     }
-    if (dirty) saveRem();
+    if (dirty) { saveRem(); if (W.view === 'favoritos') scheduleRefresh(); }
   }
   setInterval(checkRem, 15000); setTimeout(checkRem, 3000);
   window.addEventListener('storage', (e) => { if (e.key === REM_KEY) { try { Rem.list = JSON.parse(e.newValue || '{}') || {}; } catch (_) {} scheduleRefresh(); } });
@@ -2967,7 +2991,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const fav = g.ev && state.favorites.has('event:' + g.ev.id);
     const head = `<a class="ws-back" href="#agenda">${ic('left')}Agenda</a>
       <section class="ws-hs ws-hs-match" style="--hc:${h(g.home.color || '#2f7cf6')};--ac:${h(g.away.color || '#e5383b')}"><div class="ws-hs-glow"></div>
-        <div class="ws-hs-head"><span class="ws-badge ${b.cls} big">${g.status === 'live' ? 'AO VIVO · ' : ''}${h(b.text)}</span><span class="ws-hs-comp">${h(g.comp)}${g.espn && g.espn.note ? ' · ' + h(g.espn.note) : ''}</span>${g.ev ? `<button class="ws-icon-btn ${fav ? 'is-on' : ''}" data-fav-event="${h(g.ev.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remover da minha lista' : 'Salvar na minha lista'}">${ic(fav ? 'check' : 'plus')}</button>` : ''}</div>
+        <div class="ws-hs-head"><span class="ws-badge ${b.cls} big">${g.status === 'live' ? 'AO VIVO · ' : ''}${h(b.text)}</span><span class="ws-hs-comp">${h(g.comp)}${g.espn && g.espn.note ? ' · ' + h(g.espn.note) : ''}</span>${g.ev && g.status !== 'done' ? `<button class="ws-icon-btn ${fav ? 'is-on' : ''}" data-fav-event="${h(g.ev.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remover da minha lista' : 'Salvar na minha lista'}">${ic(fav ? 'check' : 'plus')}</button>` : ''}</div>
         ${g.solo ? `<h1 class="ws-solo-title">${h(g.title)}</h1>` : `<div class="ws-hs-board">${`<div class="ws-hs-team">${crest(g.home, 'xl')}<strong>${h(g.home.full || g.home.name)}</strong></div>`}${mid}<div class="ws-hs-team">${crest(g.away, 'xl')}<strong>${h(g.away.full || g.away.name)}</strong></div></div>`}
         ${g.espn && g.espn.venue ? `<p class="ws-hs-venue">${h(g.espn.venue)}</p>` : ''}</section>`;
     const player = miniMarkup(g);
@@ -3160,8 +3184,12 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const m = titles.filter((t) => t.type === 'movie'), s = titles.filter((t) => t.type === 'series');
     if (m.length) rows.push({ title: 'Filmes', items: m }); if (s.length) rows.push({ title: 'Séries', items: s });
     const ch = (state.channels || []).filter((c) => state.favorites.has('channel:' + c.id));
-    const ev = gamesToday().filter((g) => g.ev && state.favorites.has('event:' + g.ev.id));
-    const rems = Object.values(Rem.list).sort((a, b) => a.ts - b.ts).map((r) => findGame(r.key) || { key: r.key, title: r.title, comp: r.comp, ts: r.ts, status: r.ts > now() ? 'next' : 'live', solo: true, home: { name: '' }, away: { name: '' }, providers: [] });
+    const ev = gamesToday().filter(g => g.ev && g.status !== 'done' && state.favorites.has('event:' + g.ev.id));
+    const rems = Object.values(Rem.list).sort((a, b) => a.ts - b.ts).flatMap(r => {
+      const game = findGame(r.key);
+      if (game?.status === 'done' || expiredReminder(r, game, now())) return [];
+      return game || { key: r.key, title: r.title, comp: r.comp, ts: r.ts, status: r.ts > now() ? 'next' : 'live', solo: true, home: { name: '' }, away: { name: '' }, providers: [] };
+    });
     const body = (rems.length ? `<section class="ws-sec"><div class="ws-row-head"><h2>Lembretes</h2></div><div class="ws-games">${rems.map(gameCard).join('')}</div></section>` : '') + rows.map(rowHTML).join('') + channelRail(ch, 'Canais') + (ev.length ? `<section class="ws-sec"><div class="ws-row-head"><h2>Jogos salvos</h2></div><div class="ws-games">${ev.map(gameCard).join('')}</div></section>` : '');
     return `<div class="ws-page-head"><div><h1>Minha lista</h1><p>${account.user ? 'Sincronizada com a sua conta.' : 'Salva neste aparelho. Entre na conta para levar a outros aparelhos.'}</p></div></div>${body || `<div class="ws-empty"><h2>Sua lista está vazia</h2><p>Use o botão + nos filmes, séries e jogos, ou a estrela nos canais.</p></div>`}`;
   }
@@ -3193,6 +3221,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     }
   }
   function paint(force) {
+    removeFinishedFavorites();
     if (W.view === 'conta') return;
     const m = main(); if (!m) return;
     const html = `<div class="ws-page ws-p-${W.view}">${pageHTML()}</div>`;
@@ -3497,6 +3526,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   // placares ao vivo e relógio do guia
   setInterval(() => {
     if (document.hidden) return;
+    if (W.view === 'favoritos') loadBoards(ymd(new Date()));
     const live = W.view === 'agenda' || W.view === 'inicio' || W.view === 'jogo';
     if (live) { loadBoards(ymd(new Date(Date.now() + (W.view === 'agenda' ? W.day : 0) * 864e5))); if (W.view === 'jogo') { if (!mini && !document.querySelector('#ws-mini[data-failed]')) refreshMatch(); const g = findGame(W.arg); if (g && g.espn && !g.espn.kind) summary(g.espn).then(scheduleRefresh); } }
     scheduleRefresh();
