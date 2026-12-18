@@ -104,6 +104,11 @@ html:not(.tv-ui) .vod-card-main{transition:transform .18s ease}html:not(.tv-ui) 
 
 /* ===== Minha TV — interface do site (web-shell.js) ===== */
 #ws-boot{display:none}
+html.ws-starting{overflow:hidden}
+html.ws-starting #ws,html.ws-starting .shell{visibility:hidden;pointer-events:none}
+html.ws-starting .ws-enter{animation:none}
+html.ws-starting .ws-vh-art img{transition:none}
+#ws-boot .ws-boot-continue{background:#182333;color:#d5e7ff;border:1px solid #345076;border-radius:22px;font:500 14px Inter,system-ui,sans-serif;padding:0 18px;min-height:44px;cursor:pointer}
 html.ws-starting #ws-boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0d12;color:white}
 #ws-boot svg{width:76px;height:76px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;color:#398bff;animation:ws-boot-glow 1.6s ease-in-out infinite alternate}
 #ws-boot strong{font:700 28px/1.1 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-1px}
@@ -2113,7 +2118,7 @@ const LiveSources=(()=>{
   async function bytes(url,limit,signal){const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache',signal});if(!r.ok||+r.headers.get('Content-Length')>limit)throw Error('Lista indisponível.');if(!r.body?.getReader){const a=new Uint8Array(await r.arrayBuffer());if(a.length>limit)throw Error('Arquivo muito grande.');return a;}const reader=r.body.getReader(),parts=[];let total=0;try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>limit){await reader.cancel();throw Error('Arquivo muito grande.');}parts.push(value);}}finally{reader.releaseLock();}const a=new Uint8Array(total);let offset=0;for(const part of parts){a.set(part,offset);offset+=part.length;}return a;}
   function inflate(input,max){if(input[0]!==31||input[1]!==139)return input;let size=0;const chunks=[],gunzip=new MinhaTvDeps.Gunzip(chunk=>{size+=chunk.length;if(size>max)throw Error('Guia grande demais.');chunks.push(chunk);});for(let i=0;i<input.length;i+=16384)gunzip.push(input.subarray(i,i+16384),i+16384>=input.length);const result=new Uint8Array(size);let offset=0;for(const chunk of chunks){result.set(chunk,offset);offset+=chunk.length;}return result;}
   async function refreshEPG(){const source=providers.find(p=>p.enabled&&p.epg);if(!source)return;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);try{const xml=new TextDecoder().decode(inflate(await bytes(source.epg,8000000,controller.signal),30000000));const ids=providers.filter(p=>p.enabled).flatMap(p=>p.channels.flatMap(c=>c.epgIds||[]));guides=LiveCore.epg(xml,ids);apply();}catch(_){/* Channels and the API guide remain available independently. */}finally{clearTimeout(timer);}}
-  async function refresh(force=false){if(updating||!force&&Date.now()-lastRefresh<21600000)return;updating=true;lastRefresh=Date.now();paintSettings();await Promise.all(providers.filter(p=>p.enabled&&!p.static).map(async source=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);try{const parsed=LiveCore.parse(new TextDecoder().decode(await bytes(source.url,1500000,controller.signal)),source);keepHealth(parsed.channels);Object.assign(source,parsed,{updated:Date.now(),error:false});}catch(_){source.error=true;}finally{clearTimeout(timer);}}));updating=false;basePersist(cacheKey,{version:1,providers:providers.filter(p=>!p.static).map(p=>({key:p.key,updated:p.updated,channels:p.channels}))});apply();paintSettings();refreshEPG();if(force)toast(providers.some(p=>p.enabled&&p.error)?'Algumas listas não responderam; a última cópia foi mantida.':'Listas de canais atualizadas.');}
+  async function refresh(force=false){if(updating||!force&&Date.now()-lastRefresh<21600000)return;updating=true;lastRefresh=Date.now();paintSettings();await Promise.all(providers.filter(p=>p.enabled&&!p.static).map(async source=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);try{const parsed=LiveCore.parse(new TextDecoder().decode(await bytes(source.url,1500000,controller.signal)),source);keepHealth(parsed.channels);Object.assign(source,parsed,{updated:Date.now(),error:false});}catch(_){source.error=true;}finally{clearTimeout(timer);}}));updating=false;basePersist(cacheKey,{version:1,providers:providers.filter(p=>!p.static).map(p=>({key:p.key,updated:p.updated,channels:p.channels}))});apply();paintSettings();const guide=refreshEPG();if(force)toast(providers.some(p=>p.enabled&&p.error)?'Algumas listas não responderam; a última cópia foi mantida.':'Listas de canais atualizadas.');return guide;}
   function openSettings(){if(!settings){settings=document.createElement('dialog');settings.id='live-source-settings';settings.className='live-source-settings';settings.setAttribute('aria-labelledby','live-sources-title');document.body.appendChild(settings);settings.addEventListener('close',modalLock);settings.addEventListener('change',e=>{const key=e.target.dataset.liveSource,source=providers.find(p=>p.key===key);if(!source)return;source.enabled=e.target.checked;prefs[key]=source.enabled;basePersist(prefKey,prefs);apply();paintSettings();if(source.enabled)refresh(true);});}paintSettings();window.__minhaTvPolyfillDialogs?.();if(!settings.open)settings.showModal();modalLock();}
   function paintSettings(){if(!settings)return;const focusKey=document.activeElement?.dataset.liveSource,focusAction=document.activeElement?.dataset.liveAction;const enabled=providers.filter(p=>p.enabled);settings.innerHTML='<div class="dialog-header"><h2 id="live-sources-title">Fontes de canais</h2><button class="icon-button" data-live-action="close" aria-label="Fechar fontes de canais">'+icon('close')+'</button></div><p class="live-source-intro">As listas automáticas são consultadas a cada 6 horas com o app aberto. As demais acompanham as atualizações do site.</p><div class="live-source-options">'+providers.map(p=>'<label class="live-source-option"><input type="checkbox" data-live-source="'+esc(p.key)+'" '+(p.enabled?'checked':'')+'><span><strong>'+esc(p.name)+'</strong><small>'+p.channels.length+' fontes HTTPS · '+(p.error?'Última cópia disponível':p.updated?(p.static?'Incluída em ':'Automática · ')+dateFormat.format(new Date(p.updated)):'Incluída no app')+'</small></span></label>').join('')+'</div><p class="live-source-intro">'+enabled.length+' listas ativadas. A programação é exibida quando o canal tem um guia correspondente. A disponibilidade de cada vídeo depende do provedor.</p><div class="actions"><button class="primary" data-live-action="refresh" '+(updating?'disabled':'')+'>'+(updating?'Atualizando…':'Atualizar listas automáticas')+'</button><button class="button-secondary" data-live-action="close">Concluir</button></div>';if(focusKey)settings.querySelector('[data-live-source="'+focusKey+'"]')?.focus();else if(focusAction)settings.querySelector('[data-live-action="'+focusAction+'"]:not(:disabled)')?.focus();}
   const originalRender=render;render=function(){originalRender();if(state.view==='canais'){const bar=document.createElement('div');bar.className='live-source-bar';bar.innerHTML='<div><strong>Mais canais, na mesma grade</strong><span>'+providers.filter(p=>p.enabled).length+' listas adicionais · fontes reunidas por canal</span></div><button class="button-secondary" data-live-action="settings">'+icon('signal')+'Fontes de canais</button>';$('content').prepend(bar);}};
@@ -2143,8 +2148,9 @@ const LiveSources=(()=>{
   window.addEventListener('pagehide',stop);window.addEventListener('minhatv-app-resume',()=>{if(playback?.native)media('play');});
   window.addEventListener('online',()=>refresh());setInterval(()=>{if(!document.hidden)refresh();},3600000);
   setInterval(()=>{if(!document.hidden)refreshEPG();},900000);
-  state.channels=LiveCore.merge([],providers,guides);state.loaded=true;queueMicrotask(()=>refresh());
-  return {acceptAPI,refresh,media,direct:()=>!!playback,stop,providers:()=>providers,epg:()=>guides};
+  state.channels=LiveCore.merge([],providers,guides);state.loaded=true;
+  const ready=Promise.resolve().then(()=>refresh());
+  return {acceptAPI,refresh,ready,media,direct:()=>!!playback,stop,providers:()=>providers,epg:()=>guides};
 })();
 
 // Browser capabilities. Android keeps its native player and its existing TV transport.
@@ -3094,13 +3100,16 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   }
   function paintVodHero() {
     const box = document.getElementById('ws-vh'); if (!box) return; const it = heroList[W.heroIndex]; if (!it || box.dataset.painted === it.key) return; box.dataset.painted = it.key;
-    findArt(it).then((art) => {
+    box.artReady = findArt(it).then((art) => {
       if (!box.isConnected || box.dataset.key !== it.key) return;
       const im = box.querySelector('#ws-vh-img'), src = bigImg(art.background || it.background || it.image);
       if (src) { im.onload = () => im.classList.add('is-on'); im.src = src; }
       if (art.logo) { const lg = box.querySelector('#ws-vh-logo'); lg.onload = () => { if (lg.naturalWidth > 20) { lg.hidden = false; box.querySelector('#ws-vh-title').hidden = true; } }; lg.src = art.logo; }
       if (art.description && !it.description) box.querySelector('#ws-vh-syn').textContent = art.description;
     });
+    if (!R.classList.contains('ws-starting')) rotateHero();
+  }
+  function rotateHero() {
     clearTimeout(heroTimer);
     heroTimer = setTimeout(() => { if (W.view === 'filmes' || W.view === 'series' || (W.view === 'inicio' && !document.querySelector('.ws-hs'))) { W.heroIndex = (W.heroIndex + 1) % Math.max(1, heroList.length); paint(true); } }, 9000);
   }
@@ -3474,7 +3483,8 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   function ensureBoards() { const sig = todayLeagues().map((l) => l.join('/')).join(','); if (sig !== boardSig) { boardSig = sig; loadBoards(ymd(new Date())); } }
   render = function () { baseRender(); ensureBoards(); scheduleRefresh(); };
   const basePaintEntry = paintLibraryEntry;
-  paintLibraryEntry = function (entry) { basePaintEntry(entry); scheduleRefresh(); };
+  let catalogCheck;
+  paintLibraryEntry = function (entry) { basePaintEntry(entry); catalogCheck?.(); scheduleRefresh(); };
   document.addEventListener('close', () => scheduleRefresh(), true);
   // placares ao vivo e relógio do guia
   setInterval(() => {
@@ -3779,18 +3789,97 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   });
 
   // ---------- início ----------
-  function start() {
+  const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  function initialCatalogs() {
+    // A sincronização pode trocar a lista de addons. Consulte a geração atual.
+    paint(false);
+    const entries = [...library.cache.values()];
+    return new Promise(resolve => {
+      catalogCheck = () => {
+        if (entries.some(e => e.generation === library.generation && e.accountGeneration === account.generation &&
+          (e.status === 'queued' || e.status === 'loading'))) return;
+        catalogCheck = null;
+        resolve();
+      };
+      catalogCheck();
+    });
+  }
+  async function readyToShow() {
+    const needsCatalog = ['inicio','filmes','series','favoritos','busca'].includes(W.view);
+    const needsScores = ['inicio','agenda','jogo','favoritos','busca'].includes(W.view);
+    const tasks = [initialSite.account.then(() => account.syncPromise)];
+    if (W.view !== 'conta') tasks.push(initialSite.guide, LiveSources.ready);
+    if (needsCatalog) tasks.push(initialSite.vod);
+    // A resposta da programação pode acrescentar outras ligas às consultas em curso.
+    if (needsScores) tasks.push(initialSite.guide.then(() => loadBoards(ymd(new Date()))));
+    await Promise.allSettled(tasks);
+    if (needsCatalog && account.user) await initialCatalogs();
+    // Aguardar a arte do destaque atual, inclusive se uma atualização o substituir.
+    while (R.classList.contains('ws-starting')) {
+      clearTimeout(refreshTimer);
+      paint(false);
+      const html = W.lastHTML;
+      const hero = main().querySelector('#ws-vh');
+      await Promise.allSettled([hero?.artReady, document.fonts?.ready]);
+      await nextFrame();
+      const images = [...main().querySelectorAll('img[src]')].filter(img => {
+        if (hero?.contains(img)) return true;
+        const r = img.getBoundingClientRect();
+        return r.width && r.height && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+      });
+      await Promise.allSettled(images.map(async img => {
+        img.loading = 'eager';
+        if (!img.complete) await new Promise(resolve => {
+          const done = () => {
+            img.removeEventListener('load', done);
+            img.removeEventListener('error', done);
+            resolve();
+          };
+          img.addEventListener('load', done);
+          img.addEventListener('error', done);
+        });
+        if (img.naturalWidth && img.decode) await img.decode();
+      }));
+      await nextFrame();
+      if (W.lastHTML === html && hero === main().querySelector('#ws-vh')) return;
+    }
+  }
+  async function start() {
     document.body.prepend(root);
-    if (!vod.ready && !vod.busy) ensureVod().then(scheduleRefresh).catch(() => {});
     if (!location.hash) history.replaceState(null, '', '#inicio');
-    show();
-    R.classList.remove('ws-starting');
-    document.getElementById('ws-boot')?.remove();
+    const boot = document.getElementById('ws-boot');
+    const slow = setTimeout(() => {
+      const button = document.createElement('button');
+      button.className = 'ws-boot-continue';
+      button.textContent = 'Abrir com o conteúdo disponível';
+      button.onclick = finish;
+      boot?.append(button);
+    }, 15000);
+    function finish() {
+      clearTimeout(slow);
+      if (!R.classList.contains('ws-starting')) return;
+      main().querySelector('.ws-enter')?.classList.remove('ws-enter');
+      R.classList.remove('ws-starting');
+      boot?.remove();
+      if (main().querySelector('#ws-vh')) rotateHero();
+    }
+    initialSite.vod.then(scheduleRefresh, scheduleRefresh);
+    try {
+      show();
+      await readyToShow();
+    } finally { finish(); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
 })();
 
-updateDate();render();load();initializeAccounts().catch(()=>{account.initialized=true;refreshPersonalUI()});setInterval(()=>{if(!document.hidden)load()},300000);setInterval(()=>{updateDate();if(!document.hidden&&!$('player').open&&!$('settings').open&&!$('vod-dialog').open&&!$('addon-dialog').open&&!$('addon-install').open&&document.activeElement?.id!=='search'&&state.view!=='conta'&&state.view!=='addons')render()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAttempt>=300000)load()});window.addEventListener('online',()=>load());
+updateDate();
+const initialSite = {
+  vod: ensureVod(),
+  guide: load(),
+  account: initializeAccounts().catch(()=>{account.initialized=true;refreshPersonalUI()})
+};
+render();
+setInterval(()=>{if(!document.hidden)load()},300000);setInterval(()=>{updateDate();if(!document.hidden&&!$('player').open&&!$('settings').open&&!$('vod-dialog').open&&!$('addon-dialog').open&&!$('addon-install').open&&document.activeElement?.id!=='search'&&state.view!=='conta'&&state.view!=='addons')render()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAttempt>=300000)load()});window.addEventListener('online',()=>load());
 })();
 </script>
 </body>
