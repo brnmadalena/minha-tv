@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script type="text/javascript">if (!/androidplatform\.net$/i.test(location.hostname)) document.documentElement.classList.add('ws-on','ws-starting');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Sua TV em um só lugar. Canais ao vivo, filmes, séries, programação e agenda esportiva.">
@@ -102,6 +103,15 @@ html:not(.tv-ui) .vod-card-main{transition:transform .18s ease}html:not(.tv-ui) 
 @media(prefers-reduced-transparency:reduce){.cinema-label{background:#102447;backdrop-filter:none}}
 
 /* ===== Minha TV — interface do site (web-shell.js) ===== */
+#ws-boot{display:none}
+html.ws-starting #ws-boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0d12;color:white}
+#ws-boot svg{width:76px;height:76px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;color:#398bff;animation:ws-boot-glow 1.6s ease-in-out infinite alternate}
+#ws-boot strong{font:700 28px/1.1 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-1px}
+#ws-boot span{width:116px;height:3px;margin-top:10px;border-radius:4px;background:#233148;overflow:hidden}
+#ws-boot span::before{content:"";display:block;height:100%;width:50%;border-radius:inherit;background:linear-gradient(90deg,#267bfa,#9ecbff);animation:ws-boot-slide 1.2s ease-in-out infinite alternate}
+@keyframes ws-boot-glow{from{filter:drop-shadow(0 0 4px #247cff30)}to{filter:drop-shadow(0 0 15px #247cff99);transform:scale(1.06)}}
+@keyframes ws-boot-slide{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#ws-boot svg,#ws-boot span::before{animation:none}#ws-boot span::before{width:100%}}
 html.ws-on{--bg:#0b0d12;--surface:#12151c;--raised:#1a1f29;--text:#e8ecf3;--muted:#9aa4b4;--line:#262c38;--accent:#2f7cf6;--selected:#1d2a44;--signal:#e5383b;--glass:rgba(11,13,18,.9);--shadow:0 12px 40px rgba(0,0,0,.35);--sidebar:0px;
   --ws-bg:#0b0d12;--ws-card:#12151c;--ws-card2:#181c25;--ws-line:#232937;--ws-ink:#e8ecf3;--ws-soft:#9aa4b4;--ws-acc:#2f7cf6;--ws-acc2:#8fb6ff;--ws-live:#e5383b;
   --ws-spring:cubic-bezier(.34,1.56,.64,1);--ws-out:cubic-bezier(.23,1,.32,1);color-scheme:dark;background:var(--ws-bg)}
@@ -705,11 +715,19 @@ html.ws-on .ws-live .player-details .ws-bar{margin-top:10px}
 html.ws-on .ws-zap{order:4;padding:0 0 10px}
 html.ws-on .ws-zap:empty{display:none}
 html.ws-on .ws-zap h3{margin:0;padding:0 20px;font-size:15px;font-weight:700}
-html.ws-on .ws-zap .ws-rail-wrap{margin:0}
-html.ws-on .ws-zap .ws-rail{padding:12px 20px 8px;scroll-padding-left:20px}
-html.ws-on .ws-zap .ws-rail-wrap{margin:0 -20px}
-html.ws-on .ws-zap .ws-rail-btn{top:12px;bottom:8px;width:52px}
-html.ws-on .ws-zap .ws-chcard{width:230px}
+html.ws-on .ws-zap .ws-rail-wrap{margin:0;padding:0 14px;display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;gap:10px}
+html.ws-on .ws-zap .ws-rail{min-width:0;padding:12px 0 8px;scroll-padding-left:0}
+html.ws-on .ws-zap .ws-rail-btn{position:static;display:grid;place-items:center;min-width:0;width:100%;height:46px;padding:0;border:1px solid #fff8;border-radius:50%;background:#e8f2ff;color:#101c30;box-shadow:0 3px 12px #0005;opacity:1}
+html.ws-on .ws-zap .ws-rail-btn .ws-i{width:26px;height:26px;padding:0;stroke-width:2.5;color:inherit;background:none;box-shadow:none;transform:none}
+html.ws-on .ws-zap .ws-rail-btn:enabled:hover{background:#fff;transform:scale(1.05)}
+html.ws-on .ws-zap .ws-rail-btn:focus-visible{outline:3px solid #6faeff;outline-offset:3px}
+html.ws-on .ws-zap .ws-rail-btn:disabled{background:#1c222c;border-color:#333c4b;color:#8490a2;box-shadow:none;cursor:default}
+html.ws-on .ws-zap .ws-chcard{width:min(230px,100%);min-width:0;flex:0 0 min(230px,100%);scroll-snap-align:start}
+@media(max-width:600px){
+  html.ws-on .ws-zap .ws-rail-wrap{grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;padding:0 8px}
+  html.ws-on .ws-zap .ws-rail-btn{height:40px}
+  html.ws-on .ws-zap .ws-chcard{width:100%;flex-basis:100%}
+}
 html.ws-on .ws-zap .ws-chtxt .ws-bar{margin-top:3px}
 @media (max-width:720px){
   html.ws-on dialog.ws-live{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0}
@@ -778,6 +796,10 @@ html.ws-on .ws-table-full td:nth-child(2){white-space:nowrap}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+<div id="ws-boot" role="status" aria-label="Carregando Minha TV">
+  <svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="5" width="26" height="18" rx="4"/><path d="M12 10l7 4-7 4z" fill="currentColor" stroke="none"/><path d="M10 27h10"/></svg>
+  <strong>Minha TV</strong><span aria-hidden="true"></span>
+</div>
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 7 5 4 4-7 4 7 5-4-2 12H5L3 7Z"/><path d="M6 22h12"/></symbol>
@@ -3424,6 +3446,16 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     if (fsBtn) { fsBtn.innerHTML = ic('full') + '<span>Tela cheia</span>'; fsBtn.title = 'Tela cheia (ou clique duas vezes no vídeo)'; }
     // cabeçalho com logo e selo ao vivo; progresso do programa; zapear
     const zap = document.createElement('section'); zap.className = 'ws-zap'; d.appendChild(zap);
+    function syncZap(rail) {
+      const end = rail.scrollWidth - rail.clientWidth;
+      const wrap = rail.parentElement;
+      wrap.querySelector('.l').disabled = rail.scrollLeft <= 1;
+      wrap.querySelector('.r').disabled = rail.scrollLeft >= end - 1;
+    }
+    const zapResize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+      const rail = zap.querySelector('.ws-rail');
+      if (rail) syncZap(rail);
+    }) : null;
     let lastId = '';
     function paintLive() {
       const it = state.selected; if (!d.open || !it) return;
@@ -3436,9 +3468,28 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       const all = state.channels || [], fav = all.filter((c) => state.favorites.has('channel:' + c.id) && String(c.id) !== String(it.id)), same = all.filter((c) => c.category === it.category && String(c.id) !== String(it.id) && !fav.includes(c) && getEmbeds(c).length);
       const list = [...fav, ...same].slice(0, 16);
       zap.innerHTML = list.length ? `<h3>${fav.length ? 'Seus canais e parecidos' : 'Mudar de canal'}</h3><div class="ws-rail-wrap"><button class="ws-rail-btn l" data-rail="-1" aria-label="Voltar">${ic('left')}</button><div class="ws-rail">${list.map((c) => { const p = currentProgram(c), on = programActive(p); return `<button class="ws-chcard" data-zap="${h(c.id)}"><span class="ws-chlogo">${c.logo_url ? `<img src="${h(safeImg(c.logo_url))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<b>${h(name(c))}</b>`}</span><span class="ws-chtxt"><b>${h(name(c))}</b><small>${h(on ? p.title : 'Ao vivo')}</small>${on ? `<i class="ws-bar"><span style="width:${progress(p)}%"></span></i>` : ''}</span></button>`; }).join('')}</div><button class="ws-rail-btn r" data-rail="1" aria-label="Avançar">${ic('right')}</button></div>` : '';
-      const zr = zap.querySelector('.ws-rail'); if (zr) { const st = () => { const w = zr.parentElement; w.classList.toggle('at-start', zr.scrollLeft < 8); w.classList.toggle('at-end', zr.scrollLeft + zr.clientWidth > zr.scrollWidth - 8); }; st(); zr.addEventListener('scroll', st); }
+      zapResize?.disconnect();
+      const zr = zap.querySelector('.ws-rail');
+      if (zr) {
+        syncZap(zr);
+        zapResize?.observe(zr);
+        zr.addEventListener('scroll', () => syncZap(zr), { passive: true });
+      }
     }
-    zap.addEventListener('click', (e) => { const b = e.target.closest('[data-zap]'); if (b) openPlayer('channel', b.dataset.zap); });
+    zap.addEventListener('click', (e) => {
+      const arrow = e.target.closest('[data-rail]');
+      if (arrow) {
+        const rail = zap.querySelector('.ws-rail');
+        const step = rail.children[1]?.offsetLeft - rail.children[0]?.offsetLeft;
+        if (!step) return;
+        const count = Math.max(1, Math.floor(rail.clientWidth / step));
+        rail.scrollBy({ left: Number(arrow.dataset.rail) * step * count,
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        return;
+      }
+      const b = e.target.closest('[data-zap]');
+      if (b) openPlayer('channel', b.dataset.zap);
+    });
     let repaintT = 0;
     const repaint = () => { if (!d.open) { lastId = ''; return; } clearTimeout(repaintT); repaintT = setTimeout(() => { paintLive(); paintChips(); keepLayer(); }, 0); };
     new MutationObserver(repaint).observe(d, { attributes: true, attributeFilter: ['open'] });
@@ -3478,6 +3529,8 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     if (!vod.ready && !vod.busy) ensureVod().then(scheduleRefresh).catch(() => {});
     if (!location.hash) history.replaceState(null, '', '#inicio');
     show();
+    R.classList.remove('ws-starting');
+    document.getElementById('ws-boot')?.remove();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
 })();
