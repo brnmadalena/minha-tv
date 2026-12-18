@@ -270,22 +270,35 @@ html.ws-on .toast{left:50%;z-index:3000;background:#fff;color:#0b0d12;font-weigh
 .ws-rail-wrap:hover .ws-rail-btn{opacity:1}
 .ws-rail-btn:active .ws-i{transform:scale(.88)}
 .ws-rail-wrap.at-start .ws-rail-btn.l,.ws-rail-wrap.at-end .ws-rail-btn.r{opacity:0;pointer-events:none}
-.ws-card{position:relative;flex:none;border:0;padding:0;border-radius:10px;overflow:hidden;background:#1a1f29;scroll-snap-align:start;transition:transform .32s var(--ws-out),box-shadow .32s var(--ws-out);transform-origin:center}
-.ws-card.ws-land{width:clamp(220px,22vw,300px);aspect-ratio:16/9}
-.ws-card.ws-poster{width:clamp(130px,12.5vw,180px);aspect-ratio:2/3}
-.ws-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ws-out)}
-.ws-card-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;font-weight:600;font-size:14px;color:#9aa4b4}
-.ws-card img + .ws-card-fb{display:none}
-.ws-card-cap{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;flex-direction:column;gap:2px}
-.ws-card-cap b{font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ws-card-cap small{font-size:12px;color:#d4dae4}
-.ws-card:hover,.ws-card:focus-visible{transform:scale(1.07);z-index:2;box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.85)}
-.ws-card:hover img{transform:scale(1.04)}
-.ws-card:active{transform:scale(1.01)}
+/* Capas completas com legenda externa, tanto na grade quanto nas fileiras. */
+#ws{--poster-gap:clamp(14px,1.4vw,22px);--poster-columns:8;--poster-width:calc((100% + var(--poster-gap)) / var(--poster-columns) - var(--poster-gap))}
+@media(max-width:1260px){#ws{--poster-columns:7}}
+@media(max-width:1080px){#ws{--poster-columns:6}}
+@media(max-width:910px){#ws{--poster-columns:5}}
+@media(max-width:730px){#ws{--poster-columns:4}}
+.ws-rail.ws-posters{gap:var(--poster-gap);align-items:flex-start;padding-block:12px 8px}
+.ws-posters>.ws-poster,.ws-posters>.ws-resume-item{flex:0 0 var(--poster-width);width:var(--poster-width);scroll-snap-align:start}
+.ws-poster{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;width:100%;padding:0;border:0;background:none;text-align:center;border-radius:10px}
+.ws-poster-art{display:block;position:relative;width:100%;aspect-ratio:2/3;border-radius:9px;overflow:hidden;background:linear-gradient(145deg,#1b2331,#111722);transition:transform .23s var(--ws-out),box-shadow .23s var(--ws-out)}
+.ws-poster-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ws-poster-empty{position:absolute;inset:0;display:grid;place-items:center;color:#73839b}
+.ws-poster-empty .ws-i{width:28%;height:auto;stroke-width:1.3}
+.ws-poster-art img + .ws-poster-empty{display:none}
+.ws-poster-art .ws-bar{position:absolute;left:7%;right:7%;bottom:7px;height:4px;background:#131a29b3;box-shadow:0 0 0 1px #ffffff42}
+.ws-poster-title{display:flex;align-items:center;justify-content:center;margin:9px 1px 0;min-height:2.56em;line-height:1.28;font-size:13px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance;color:#f4f6fa}
+.ws-poster small{margin-top:2px;color:var(--ws-soft);font-size:12px;font-weight:500}
+@media(hover:hover){.ws-poster:hover .ws-poster-art{transform:translateY(-4px);box-shadow:0 9px 18px #0006,0 0 0 2px #ffffff90}}
+#ws .ws-poster:focus-visible{outline:none}
+#ws .ws-poster:focus-visible .ws-poster-art{outline:3px solid #90bfff;outline-offset:3px}
+.ws-poster:active .ws-poster-art{transform:scale(.98)}
+@media(max-width:560px){
+ #ws{--poster-gap:12px;--poster-columns:3}
+ .ws-poster-art{border-radius:7px}
+ .ws-poster-title{font-size:12px;margin-top:7px}
+ .ws-poster small{font-size:11px}
+}
 .ws-bar{display:block;height:4px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
 .ws-bar span{display:block;height:100%;background:var(--ws-acc);border-radius:2px}
-.ws-card .ws-bar{position:absolute;left:10px;right:10px;bottom:6px}
-.ws-card.ws-land .ws-card-cap{padding-bottom:16px}
 .ws-chcard{flex:none;width:240px;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid #1f2430;background:var(--ws-card);text-align:left;scroll-snap-align:start;transition:transform .28s var(--ws-spring),border-color .2s,background .2s}
 .ws-chcard:hover{transform:translateY(-3px);border-color:#3a4252;background:#151922}
 .ws-chcard:active{transform:scale(.96)}
@@ -500,24 +513,11 @@ html.ws-on::-webkit-scrollbar,html.ws-on *::-webkit-scrollbar{display:none;width
 .ws-more-btn:hover .ws-i{transform:translateX(3px)}
 .ws-more-btn:active{transform:scale(.94)}
 .ws-row-head{align-items:center}
-.ws-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:26px 16px;margin-top:-14px}
-.ws-grid.land{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-.ws-gcard{border:0;padding:0;background:none;text-align:left;display:flex;flex-direction:column;gap:9px;min-width:0}
-.ws-gcard.is-new{animation:ws-in .5s var(--ws-out) both;animation-delay:calc(var(--i) * 25ms)}
+.ws-grid{display:grid;grid-template-columns:repeat(var(--poster-columns),minmax(0,1fr));gap:24px var(--poster-gap);align-items:start;margin-top:-14px}
+.ws-poster.is-new{animation:ws-in .45s var(--ws-out) both;animation-delay:calc(var(--i) * 18ms)}
+html.ws-starting .ws-poster.is-new{animation:none}
 .ws-grid-more .ws-loading{padding:40px 0}
-.ws-gart{position:relative;display:block;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#1a1f29;transition:transform .32s var(--ws-out),box-shadow .32s var(--ws-out)}
-.ws-gcard.land .ws-gart{aspect-ratio:16/9}
-.ws-gart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ws-out)}
-.ws-gart img + .ws-card-fb{display:none}
-.ws-gart .ws-bar{position:absolute;left:10px;right:10px;bottom:8px}
-.ws-gcard:hover .ws-gart,.ws-gcard:focus-visible .ws-gart{transform:translateY(-6px) scale(1.04);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.85)}
-.ws-gcard:hover img{transform:scale(1.05)}
-.ws-gcard:active .ws-gart{transform:scale(.97)}
-.ws-gcard:focus-visible{outline:0}
-.ws-gtxt{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0 2px}
-.ws-gtxt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ws-gtxt small{font-size:12px;color:var(--ws-soft);min-height:15px}
-@media (max-width:560px){.ws-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}.ws-grid.land{grid-template-columns:1fr 1fr}.ws-gtxt b{font-size:12px}.ws-gtxt small{font-size:11px}.ws-more-btn{height:32px;padding:0 11px;font-size:13px}}
+@media(max-width:560px){.ws-grid{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.ws-more-btn{height:32px;padding:0 11px;font-size:13px}}
 
 /* esportes */
 .ws-segs span{opacity:.6;font-variant-numeric:tabular-nums}
@@ -800,8 +800,6 @@ html.ws-on .ws-table-full td:nth-child(2){white-space:nowrap}
 /* Continuar assistindo: botões separados para abrir e ocultar o título. */
 .ws-resume-item{position:relative;min-width:0;isolation:isolate}
 .ws-rail>.ws-resume-item{flex:none;scroll-snap-align:start}
-.ws-resume-item>.ws-card{display:block;scroll-snap-align:none}
-.ws-resume-item>.ws-gcard{width:100%}
 #ws .ws-dismiss{position:absolute;top:0;left:0;z-index:3;display:grid;place-items:center;width:44px;height:44px;padding:0;background:none;border:0;color:#fff;border-radius:12px}
 #ws .ws-dismiss .ws-i{width:25px;height:25px;padding:5px;border-radius:50%;background:rgba(8,12,19,.69);box-shadow:0 1px 4px #0004;backdrop-filter:blur(6px);transition:background .16s,transform .16s}
 #ws .ws-dismiss:is(:hover,:focus-visible) .ws-i{background:#fff;color:#10131a;transform:scale(1.12)}
@@ -2702,15 +2700,15 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   function addonRows(type, limit) {
     if (!account.user || !account.initialized) return [];
     try { ensureLibrarySignature(); } catch (_) {}
-    return libraryChoices(type || '').slice(0, limit || 8).map((choice) => { const entry = libraryEntry(choice); return { title: choice.catalog.name + (type ? '' : ` · ${choice.catalog.type === 'series' ? 'Séries' : 'Filmes'}`), shape: 'land', items: entry.items.map((i) => addonItem(i)) }; }).filter((r) => r.items.length);
+    return libraryChoices(type || '').slice(0, limit || 8).map((choice) => { const entry = libraryEntry(choice); return { title: choice.catalog.name + (type ? '' : ` · ${choice.catalog.type === 'series' ? 'Séries' : 'Filmes'}`), items: entry.items.map((i) => addonItem(i)) }; }).filter((r) => r.items.length);
   }
-  function vodRows(type) { const want = type === 'series' ? 's' : type === 'movie' ? 'f' : ''; return (vod.rows || []).map((row) => ({ title: row.title || 'Para assistir', shape: 'land', items: (row.items || []).filter((i) => !want || i.type === want).map((i) => vodItem(i)) })).filter((r) => r.items.length); }
+  function vodRows(type) { const want = type === 'series' ? 's' : type === 'movie' ? 'f' : ''; return (vod.rows || []).map((row) => ({ title: row.title || 'Para assistir', items: (row.items || []).filter((i) => !want || i.type === want).map((i) => vodItem(i)) })).filter((r) => r.items.length); }
   function genreRows(type) {
     if (!vod.ready || !vod.search.length) return [];
     const want = type === 'series' ? 's' : 'f', groups = new Map();
     for (const raw of vod.search) { if (raw.type !== want) continue; const m = vod.meta.get(raw.key) || vod.meta.get(VodCore.key(raw.type, raw.title)); if (!m || !m.image) continue; for (const g of (m.genres || []).slice(0, 2)) { if (!groups.has(g)) groups.set(g, []); groups.get(g).push(raw); } }
     const order = ['Ação', 'Comédia', 'Drama', 'Terror', 'Suspense', 'Animação', 'Ficção científica', 'Aventura', 'Romance', 'Crime', 'Família', 'Documentário', 'Fantasia', 'Mistério', 'Guerra'];
-    return [...groups.entries()].filter(([, l]) => l.length >= 6).sort((a, b) => ((order.indexOf(a[0]) + 1 || 99) - (order.indexOf(b[0]) + 1 || 99)) || b[1].length - a[1].length).slice(0, 12).map(([g, l]) => ({ title: g, shape: 'poster', items: l.map((i) => vodItem(i)) }));
+    return [...groups.entries()].filter(([, l]) => l.length >= 6).sort((a, b) => ((order.indexOf(a[0]) + 1 || 99) - (order.indexOf(b[0]) + 1 || 99)) || b[1].length - a[1].length).slice(0, 12).map(([g, l]) => ({ title: g, items: l.map((i) => vodItem(i)) }));
   }
   // arte de destaque (fundo + logo) pelo Cinemeta, com sinopse em português pelos addons da conta
   const artCache = new Map();
@@ -2873,13 +2871,24 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       '" title="Remover de Continuar assistindo" aria-label="Remover ' + h(item.title) +
       ' de Continuar assistindo">' + ic('close') + '</button></div>';
   }
+  // Uma única capa para as fileiras, a busca e as páginas "Ver mais".
+  function posterCard(row, item, animationIndex = -1) {
+    const src = item.poster || item.image, p = item.progress;
+    const name = item.title?.trim() || 'Título não informado';
+    const title = h(name), info = [name, item.year, item.genres?.[0]].filter(Boolean).join(' · ');
+    const episode = p?.season ? `<small>T${h(p.season)} · E${h(p.episode)}</small>` : '';
+    const progress = p?.duration > 0 ? `<i class="ws-bar"><span style="width:${Math.min(100, Math.max(0, p.time / p.duration * 100))}%"></span></i>` : '';
+    const art = src ? `<img src="${h(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+    const motion = animationIndex < 0 ? 'class="ws-poster"' : `class="ws-poster is-new" style="--i:${Math.min(animationIndex, 24)}"`;
+    return withDismiss(row, item, `<button type="button" ${motion} data-open="${item.kind}" data-key="${h(item.key)}" title="${h(info)}">
+      <span class="ws-poster-art" aria-hidden="true">${art}<span class="ws-poster-empty">${ic(item.type === 'series' ? 'series' : 'film')}</span>${progress}</span>
+      <span class="ws-poster-title">${title}</span>${episode}
+    </button>`);
+  }
   function rowHTML(row) {
     const all = uniq(row.items), more = row.more && all.length > 7;
-    const cards = all.slice(0, 24).map((it) => {
-      const src = row.shape === 'poster' ? (it.poster || it.image) : (it.image || it.poster), p = it.progress;
-      return withDismiss(row, it, `<button class="ws-card ws-${row.shape}" data-open="${it.kind}" data-key="${h(it.key)}" aria-label="${h(it.title)}">${src ? `<img src="${h(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span class="ws-card-fb">${h(it.title)}</span>${row.shape === 'land' ? `<span class="ws-card-cap">${p && p.season ? `<small>T${p.season} · E${p.episode}</small>` : ''}<b>${h(it.title)}</b></span>` : ''}${p && p.duration ? `<i class="ws-bar"><span style="width:${Math.min(100, p.time / p.duration * 100)}%"></span></i>` : ''}</button>`);
-    }).join('');
-    return `<section class="ws-row" data-row="${h(row.title)}"><div class="ws-row-head"><h2>${h(row.title)}</h2>${more ? `<a class="ws-more ws-more-btn" href="#${h(row.more)}/ver/${h(slug(row.title))}">Ver mais <span>${all.length}</span>${ic('right')}</a>` : ''}</div><div class="ws-rail-wrap"><button class="ws-rail-btn l" data-rail="-1" aria-label="Voltar">${ic('left')}</button><div class="ws-rail">${cards}</div><button class="ws-rail-btn r" data-rail="1" aria-label="Avançar">${ic('right')}</button></div></section>`;
+    const cards = all.slice(0, 24).map(it => posterCard(row, it)).join('');
+    return `<section class="ws-row" data-row="${h(row.title)}"><div class="ws-row-head"><h2>${h(row.title)}</h2>${more ? `<a class="ws-more ws-more-btn" href="#${h(row.more)}/ver/${h(slug(row.title))}">Ver mais <span>${all.length}</span>${ic('right')}</a>` : ''}</div><div class="ws-rail-wrap"><button class="ws-rail-btn l" data-rail="-1" aria-label="Voltar">${ic('left')}</button><div class="ws-rail ws-posters">${cards}</div><button class="ws-rail-btn r" data-rail="1" aria-label="Avançar">${ic('right')}</button></div></section>`;
   }
   function channelRail(list, title) {
     if (!list.length) return '';
@@ -2896,7 +2905,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     else html += vodHeroHTML('inicio');
     if (shown.length) html += `<section class="ws-sec"><div class="ws-row-head"><h2>Agenda de hoje</h2><a href="#agenda" class="ws-more">Ver tudo</a></div><div class="ws-games">${shown.map(gameCard).join('')}</div></section>`;
     const cont = continueItems();
-    if (cont.length) html += rowHTML({ title: 'Continuar assistindo', shape: 'land', items: cont, continuing: true });
+    if (cont.length) html += rowHTML({ title: 'Continuar assistindo', items: cont, continuing: true });
     const fav = (state.channels || []).filter((c) => state.favorites.has('channel:' + c.id));
     html += channelRail(fav, 'Seus canais');
     html += channelRail(sortChannels(state.channels || []).filter((c) => c.category === 'Esportes').slice(0, 20), 'Canais de esporte');
@@ -3115,7 +3124,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   }
   function vodPageRows(view) {
     const type = view === 'series' ? 'series' : 'movie', rows = [];
-    const cont = continueItems(type); if (cont.length) rows.push({ title: 'Continuar assistindo', shape: 'land', items: cont, continuing: true });
+    const cont = continueItems(type); if (cont.length) rows.push({ title: 'Continuar assistindo', items: cont, continuing: true });
     rows.push(...addonRows(type, 10), ...vodRows(type), ...genreRows(type));
     rows.forEach((r) => { r.more = view; });
     return rows;
@@ -3124,10 +3133,9 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const label = view === 'series' ? 'Séries' : 'Filmes', row = vodPageRows(view).find((r) => slug(r.title) === id);
     const back = `<a class="ws-back" href="#${view}">${ic('left')}${label}</a>`;
     if (!row) return `${back}${vod.ready ? `<div class="ws-empty"><h2>Lista não encontrada</h2><p>Ela pode ter mudado. Volte e escolha outra.</p></div>` : loading()}`;
-    const all = uniq(row.items), land = row.shape === 'land' && all.every((it) => !it.poster || it.poster === it.image);
-    const limit = W.gridLimit || 60;
-    const cards = all.slice(0, limit).map((it, i) => { const src = land ? (it.image || it.poster) : (it.poster || it.image), p = it.progress; return withDismiss(row, it, `<button class="ws-gcard ${land ? 'land' : ''} ${i >= limit - 60 ? 'is-new' : ''}" style="--i:${Math.min(i % 60, 24)}" data-open="${it.kind}" data-key="${h(it.key)}" aria-label="${h(it.title)}"><span class="ws-gart">${src ? `<img src="${h(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span class="ws-card-fb">${h(it.title)}</span>${p && p.duration ? `<i class="ws-bar"><span style="width:${Math.min(100, p.time / p.duration * 100)}%"></span></i>` : ''}</span><span class="ws-gtxt"><b>${h(it.title)}</b><small>${h([it.year, (it.genres || [])[0]].filter(Boolean).join(' · '))}</small></span></button>`); }).join('');
-    return `${back}<div class="ws-page-head"><div><h1>${h(row.title)}</h1><p>${all.length} ${view === 'series' ? (all.length === 1 ? 'série' : 'séries') : (all.length === 1 ? 'filme' : 'filmes')}</p></div></div><div class="ws-grid ${land ? 'land' : ''}">${cards}</div>${all.length > limit ? `<div class="ws-grid-more" id="ws-grid-more">${loading()}</div>` : ''}`;
+    const all = uniq(row.items), limit = W.gridLimit || 60;
+    const cards = all.slice(0, limit).map((it, i) => posterCard(row, it, i >= limit - 60 ? i % 60 : -1)).join('');
+    return `${back}<div class="ws-page-head"><div><h1>${h(row.title)}</h1><p>${all.length} ${view === 'series' ? (all.length === 1 ? 'série' : 'séries') : (all.length === 1 ? 'filme' : 'filmes')}</p></div></div><div class="ws-grid">${cards}</div>${all.length > limit ? `<div class="ws-grid-more" id="ws-grid-more">${loading()}</div>` : ''}`;
   }
   let gridObs = null;
   function watchGrid() {
@@ -3147,10 +3155,10 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   }
   function pageLista() {
     const rows = [], cont = continueItems();
-    if (cont.length) rows.push({ title: 'Continuar assistindo', shape: 'land', items: cont, continuing: true });
+    if (cont.length) rows.push({ title: 'Continuar assistindo', items: cont, continuing: true });
     const titles = [...[...vod.favorites.values()].map((i) => vodItem(i)), ...(account.user ? [...addons.favorites.values()].map((i) => addonItem(i)) : [])];
     const m = titles.filter((t) => t.type === 'movie'), s = titles.filter((t) => t.type === 'series');
-    if (m.length) rows.push({ title: 'Filmes', shape: 'poster', items: m }); if (s.length) rows.push({ title: 'Séries', shape: 'poster', items: s });
+    if (m.length) rows.push({ title: 'Filmes', items: m }); if (s.length) rows.push({ title: 'Séries', items: s });
     const ch = (state.channels || []).filter((c) => state.favorites.has('channel:' + c.id));
     const ev = gamesToday().filter((g) => g.ev && state.favorites.has('event:' + g.ev.id));
     const rems = Object.values(Rem.list).sort((a, b) => a.ts - b.ts).map((r) => findGame(r.key) || { key: r.key, title: r.title, comp: r.comp, ts: r.ts, status: r.ts > now() ? 'next' : 'live', solo: true, home: { name: '' }, away: { name: '' }, providers: [] });
@@ -3164,14 +3172,14 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     if (games.length) html += `<section class="ws-sec"><div class="ws-row-head"><h2>Jogos</h2></div><div class="ws-games">${games.slice(0, 8).map(gameCard).join('')}</div></section>`;
     html += channelRail((state.channels || []).filter((c) => norm(name(c) + ' ' + ((currentProgram(c) || {}).title || '')).includes(q)).sort((a,b) => channelRank(a,q) - channelRank(b,q)).slice(0, 30), 'Canais');
     const rows = [];
-    if (account.user) libraryChoices('', W.q).slice(0, 6).forEach((choice) => { const e = libraryEntry(choice, W.q); if (e.items.length) rows.push({ title: `${choice.catalog.name}`, shape: 'poster', items: e.items.slice(0, 24).map((i) => addonItem(i)) }); });
+    if (account.user) libraryChoices('', W.q).slice(0, 6).forEach((choice) => { const e = libraryEntry(choice, W.q); if (e.items.length) rows.push({ title: `${choice.catalog.name}`, items: e.items.slice(0, 24).map((i) => addonItem(i)) }); });
     const compact = q.replace(/\s+/g,'');
     const t = (vod.search || []).filter((i) => {
       const title = norm(i.title);
       return title.includes(q) || (compact.length >= 4 && title.replace(/\s+/g,'').includes(compact));
     }).slice(0,60);
     const f = t.filter((i) => i.type === 'f').map((i) => vodItem(i)), s = t.filter((i) => i.type === 's').map((i) => vodItem(i));
-    if (f.length) rows.push({ title: 'Filmes', shape: 'poster', items: f }); if (s.length) rows.push({ title: 'Séries', shape: 'poster', items: s });
+    if (f.length) rows.push({ title: 'Filmes', items: f }); if (s.length) rows.push({ title: 'Séries', items: s });
     html += rows.map(rowHTML).join('');
     return html.includes('ws-row') || games.length ? html : html + `<div class="ws-empty"><h2>Nada encontrado</h2><p>Tente outro nome.</p></div>`;
   }
