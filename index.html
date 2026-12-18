@@ -832,6 +832,82 @@ html.ws-on .ws-table-full td:nth-child(2){white-space:nowrap}
 @media(max-width:560px){.ws-cat-menu{grid-template-columns:minmax(0,1fr)}.ws-cat-more summary{padding-left:7px;padding-right:0;gap:5px}.ws-cat-strip{gap:16px}.ws-p-canais.ws-page{gap:15px}}
 @media(prefers-reduced-transparency:reduce){.ws-cat-menu{background:#181d27;backdrop-filter:none}}
 
+/* Agenda — modalidades sempre à vista, filtros secundários compactos. */
+.ws-page.ws-p-agenda{gap:22px}
+.ws-p-agenda .ws-hb{gap:18px}
+.ws-agenda-bar{align-items:center;gap:20px}
+.ws-agenda-bar .ws-cat-strip{align-self:stretch;gap:clamp(18px,2.35vw,36px)}
+#ws .ws-agenda-bar [data-sport]{min-height:58px;gap:8px;font-size:15px}
+.ws-agenda-bar [data-sport] small{font-size:12px;line-height:19px;font-weight:550;font-variant-numeric:tabular-nums;color:#92a0b6}
+.ws-agenda-bar [aria-pressed=true] small{color:inherit}
+.ws-agenda-options{display:flex;gap:10px;margin-left:auto;min-width:0;padding:0 0 8px;flex:none}
+.ws-agenda-filter{display:flex;gap:9px;align-items:center;position:relative;min-height:44px;padding:0 13px;max-width:min(23vw,270px);border-radius:13px;border:1px solid #ffffff19;background:linear-gradient(#191e28,#141821);color:#e5ebf6;font-size:14px;font-weight:550;cursor:pointer}
+.ws-agenda-filter span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-agenda-filter .ws-i{color:#abbad1;width:18px;height:18px;flex:none}
+.ws-agenda-filter .ws-i:last-of-type{transform:rotate(90deg);margin-left:auto;width:15px;height:15px}
+.ws-agenda-filter select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;font-size:16px;color-scheme:dark}
+.ws-agenda-filter:hover,.ws-agenda-filter:focus-within{border-color:#82baff9c;background:#202938}
+.ws-agenda-filter.is-set{background:#162947;border-color:#428af980;color:#afd3ff}
+.ws-agenda-filter.is-set .ws-i{color:inherit}
+@media(max-width:960px){
+ .ws-agenda-bar{flex-direction:column;align-items:stretch;gap:13px;border-bottom:none}
+ .ws-agenda-bar .ws-cat-strip{border-bottom:1px solid #29303d;gap:22px;mask-image:none;padding-right:0}
+ .ws-agenda-options{margin:0;padding:0}
+ .ws-agenda-filter{max-width:50%;min-width:0}
+ #ws .ws-agenda-bar [data-sport]{min-height:48px}
+ .ws-page.ws-p-agenda{gap:16px}
+}
+@media(max-width:600px){
+ .ws-p-agenda .ws-page-head{gap:14px}
+ .ws-p-agenda .ws-page-head p{font-size:13px}
+ .ws-p-agenda .ws-segs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+ #ws .ws-p-agenda .ws-seg{white-space:nowrap;padding:0;font-size:clamp(11px,3.2vw,13px);height:40px}
+ .ws-p-agenda .ws-hb{gap:9px}
+ .ws-agenda-options{gap:8px}
+ .ws-agenda-filter{font-size:13px;padding:0 10px;gap:6px;flex:1;max-width:none}
+ .ws-agenda-filter:last-child{flex:1.2}
+ .ws-agenda-bar .ws-cat-strip{gap:18px}
+ #ws .ws-agenda-bar [data-sport]{font-size:14px;gap:6px;padding-inline:1px}
+}
+@media(max-width:365px){.ws-agenda-filter .ws-i:first-child{display:none}}
+
+/* Não herdar o limite de altura da janela de detalhes no modo imersivo. */
+html.ws-on .ws-live .browser-live-frame:fullscreen{display:block;position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#000}
+html.ws-on .ws-live .browser-live-frame:fullscreen>#player-stage,
+html.ws-on .ws-live #player-stage:fullscreen{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;margin:0;padding:0;border:0}
+html.ws-on .ws-live :fullscreen #live-video{object-fit:contain;max-height:none;max-width:none}
+html.ws-on .ws-live .browser-live-frame:fullscreen>.player-toolbar{position:absolute;inset:auto 0 0;z-index:10;box-sizing:border-box;padding:24px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:linear-gradient(transparent,#000c);border:0;transition:opacity .2s}
+html.ws-on .ws-live .browser-live-frame:fullscreen.ws-idle{cursor:none}
+html.ws-on .ws-live .browser-live-frame:fullscreen.ws-idle>.player-toolbar{opacity:0;pointer-events:none}
+html.ws-on .ws-live .browser-live-frame:fullscreen.ws-idle>.player-toolbar *{pointer-events:none}
+html.ws-on .ws-live .browser-live-frame:fullscreen.ws-idle .ws-dbl{cursor:none}
+@media(max-width:1000px),(pointer:coarse){
+ html.ws-on .ws-live .browser-live-frame:fullscreen>.player-toolbar{gap:8px;flex-wrap:nowrap}
+ html.ws-on .ws-live :fullscreen .ws-srcs{flex:1;min-width:0}
+ html.ws-on .ws-live :fullscreen .ws-src-pick{height:44px;min-height:44px;gap:6px;padding:0 10px;background:#10151cd9}
+ html.ws-on .ws-live :fullscreen .ws-srcs em,html.ws-on .ws-live :fullscreen .button-secondary span,html.ws-on .ws-live :fullscreen .browser-volume-control :is(label,output){display:none!important}
+ html.ws-on .ws-live :fullscreen .browser-volume-control{flex:none}
+ html.ws-on .ws-live :fullscreen .player-toolbar .button-secondary{min-width:44px;min-height:44px;justify-content:center;padding:0 12px;background:#161b24e6}
+ html.ws-on .ws-live :fullscreen .ws-src-list{max-height:min(46dvh,380px)}
+}
+@media(max-width:520px){
+ html.ws-on .ws-live .browser-live-frame:fullscreen>.player-toolbar{flex-wrap:wrap;justify-content:center}
+ html.ws-on .ws-live :fullscreen .ws-srcs{flex-basis:100%;justify-content:center}
+ html.ws-on .ws-live :fullscreen .ws-src-menu{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html.ws-on .ws-live .browser-live-frame:fullscreen>.player-toolbar{transition:none}}
+.ws-p-agenda .ws-game{min-width:0}
+@media(max-width:600px){
+ .ws-p-agenda .ws-games{grid-template-columns:minmax(0,1fr)}
+ .ws-agenda-bar .ws-cat-strip{gap:4px}
+ #ws .ws-agenda-bar [data-sport]{display:grid;grid-template-rows:22px auto;grid-template-columns:auto auto;justify-content:center;align-content:center;flex:1 0 auto;min-width:68px;min-height:64px;gap:3px 5px;padding:5px 4px 10px;font-size:13px}
+ .ws-agenda-bar [data-sport] .ws-i{grid-area:1/1;justify-self:end}
+ .ws-agenda-bar [data-sport] small{grid-area:1/2;justify-self:start}
+ .ws-agenda-bar [data-sport] span{grid-area:2/1/3/3}
+ #ws .ws-agenda-bar [data-sport]:only-child{display:flex;flex-grow:0;min-height:42px;gap:8px}
+}
+@media(max-width:355px){#ws .ws-agenda-bar [data-sport]{font-size:12px;min-width:63px;padding-inline:1px}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -2381,6 +2457,11 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   const debounce = (fn, ms) => { let t = 0; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
   function fire(attr, value) { const b = document.createElement('button'); b.setAttribute(attr, value); b.hidden = true; document.body.appendChild(b); try { b.click(); } finally { b.remove(); } }
   const ICONS = {
+    court: '<circle cx="12" cy="12" r="9.5"/><path d="M2.6 10A8 8 0 0 0 10 2.6M14 21.4A8 8 0 0 1 21.4 14"/>',
+    basket: '<circle cx="12" cy="12" r="9.5"/><path d="M5.3 5.3 18.7 18.7M5.3 18.7 18.7 5.3M2.7 10a10 10 0 0 1 11.3 11.3M10 2.7A10 10 0 0 0 21.3 14"/>',
+    trophy: '<path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 5 6m11-6h4q0 7-5 6m-5 3v5m-4 2h8m-6 0 2-3 2 3"/>',
+    pulse: '<path d="M2 12h5l3-8 4 16 3-8h5"/>',
+    flag: '<path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/>',
     tiles: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
     news: '<path d="M4 19V4h14v14a2 2 0 0 0 4 0V8h-4M20 20H6a2 2 0 0 1-2-2M8 8h6M8 12h6M8 16h3"/>',
     globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
@@ -2818,23 +2899,49 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     return html || loading();
   }
   const loading = () => `<div class="ws-loading"><span></span><span></span><span></span></div>`;
+  function agendaChoice(id, icon, label, options, current) {
+    const active = options.find(([value]) => value === current) || options[0];
+    const selected = active !== options[0];
+    return `<label class="ws-agenda-filter${selected ? ' is-set' : ''}">
+      ${ic(icon)}<span>${h(selected ? active[1] : label)}</span>${ic('right')}
+      <select id="ws-agenda-${id}" aria-label="${h(label)}" data-agenda="${id}">
+        ${options.map(([value, name, n]) => `<option value="${h(value)}"${value === active[0] ? ' selected' : ''}>${h(name)}${n == null ? '' : ' (' + n + ')'}</option>`).join('')}
+      </select></label>`;
+  }
+  root.addEventListener('change', e => {
+    const type = e.target.dataset.agenda;
+    if (type !== 'filter' && type !== 'comp') return;
+    W[type] = e.target.value;
+    paint(true);
+  });
   function pageAgenda() {
     const date = ymd(new Date(Date.now() + W.day * 864e5));
     let list = W.day === 0 ? gamesToday() : gamesOn(date);
     const sports = [...new Set(list.map((g) => g.sport || 'soccer'))].sort((a, b) => Object.keys(SPORTS).indexOf(a) - Object.keys(SPORTS).indexOf(b));
-    if (!W.sport || (W.sport !== 'todos' && !sports.includes(W.sport))) W.sport = 'todos';
-    const sportChips = sports.length > 1 ? [['todos', 'Todos os esportes'], ...sports.map((x) => [x, SPORTS[x] || x])].map(([id, l]) => `<button class="ws-seg ${W.sport === id ? 'is-on' : ''}" data-sport="${id}">${h(l)}${id !== 'todos' ? ` <span>${list.filter((g) => (g.sport || 'soccer') === id).length}</span>` : ''}</button>`).join('') : '';
+    if (sports.length < 2 || !W.sport || (W.sport !== 'todos' && !sports.includes(W.sport))) W.sport = 'todos';
+    const symbols = {todos:'tiles', soccer:'ball', tennis:'court', basketball:'basket'};
+    const tabs = sports.length === 1 ? [['todos', SPORTS[sports[0]] || sports[0]]] : [['todos','Todos'], ...sports.map(id => [id, SPORTS[id] || id])];
+    const sportChips = tabs.map(([id, label]) => {
+      const n = id === 'todos' ? list.length : list.filter(g => (g.sport || 'soccer') === id).length;
+      return `<button data-sport="${h(id)}" aria-pressed="${W.sport === id}">${ic(symbols[sports.length === 1 ? sports[0] : id] || 'flag')}<span>${h(label)}</span><small>${n}</small></button>`;
+    }).join('');
     if (W.sport !== 'todos') list = list.filter((g) => (g.sport || 'soccer') === W.sport);
-    const comps = [...new Set(list.map((g) => g.comp))];
+    const comps = [...new Set(list.map(g => g.comp).filter(Boolean))];
     if (!comps.includes(W.comp)) W.comp = 'Todos';
-    const count = (f) => list.filter((g) => f === 'todos' || g.status === f).length;
+    const count = f => list.filter(g => (W.comp === 'Todos' || g.comp === W.comp) && (f === 'todos' || g.status === f)).length;
     const days = [-1, 0, 1, 2, 3].map((d) => { const dt = new Date(Date.now() + d * 864e5); const label = d === -1 ? 'Ontem' : d === 0 ? 'Hoje' : d === 1 ? 'Amanhã' : new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', timeZone: TZ }).format(dt).replace('.', ''); return `<button class="ws-seg ${W.day === d ? 'is-on' : ''}" data-day="${d}">${h(label)}</button>`; }).join('');
-    const filters = [['todos', 'Todos'], ['live', 'Ao vivo'], ['next', 'A seguir'], ['done', 'Encerrados']].map(([id, l]) => `<button class="ws-chip ${W.filter === id ? 'is-on' : ''}" data-filter="${id}">${l}<span>${count(id)}</span></button>`).join('');
-    const compChips = comps.length > 1 ? ['Todos', ...comps].map((c) => `<button class="ws-chip sm ${W.comp === c ? 'is-on' : ''}" data-comp="${h(c)}">${h(c === 'Todos' ? 'Todas as competições' : c)}</button>`).join('') : '';
+    const filters = agendaChoice('filter','pulse','Situação',
+      [['todos','Todos os jogos'],['live','Ao vivo'],['next','A seguir'],['done','Encerrados']]
+        .map(([id, label]) => [id, label, count(id)]), W.filter);
+    const compChips = comps.length > 1 ? agendaChoice('comp','trophy','Competição',
+      [['Todos','Todas as competições'], ...comps.sort((a,b) => a.localeCompare(b,'pt-BR')).map(c => [c,c])], W.comp) : '';
     list = list.filter((g) => (W.filter === 'todos' || g.status === W.filter) && (W.comp === 'Todos' || g.comp === W.comp));
     const subtitle = `${dayName(new Date(Date.now() + W.day * 864e5))}${W.day === 0 ? ' · placares atualizam sozinhos' : ''}`;
     return `<div class="ws-hb"><div class="ws-page-head"><div><h1>Esportes</h1><p>${h(subtitle)}</p></div><div class="ws-segs" role="group" aria-label="Dia">${days}</div></div>
-      ${sportChips ? `<div class="ws-segs ws-sports" role="group" aria-label="Esporte">${sportChips}</div>` : ''}<div class="ws-chips">${filters}</div>${compChips ? `<div class="ws-chips">${compChips}</div>` : ''}</div>
+      <div class="ws-categories ws-agenda-bar">
+        <div class="ws-cat-strip" role="group" aria-label="Esporte">${sportChips}</div>
+        <div class="ws-agenda-options">${filters}${compChips}</div>
+      </div></div>
       ${list.length ? `<div class="ws-games">${list.map(gameCard).join('')}</div>` : espnBusy ? loading() : `<div class="ws-empty"><h2>Nenhum jogo aqui</h2><p>${W.day === 0 ? 'Troque o filtro ou veja outro dia.' : 'Não encontramos jogos dos principais campeonatos neste dia.'}</p></div>`}`;
   }
   function pageJogo() {
@@ -3075,7 +3182,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     if (!force && html === W.lastHTML) { if (W.view === 'jogo' && !mini) syncMini(); return; }
     const catScroll = m.querySelector('.ws-cat-strip')?.scrollLeft || 0;
     const scrolls = [...m.querySelectorAll('.ws-row')].map((r) => [r.dataset.row, (r.querySelector('.ws-rail') || {}).scrollLeft || 0]);
-    const act = document.activeElement, focusSel = act && m.contains(act) ? ['data-key', 'data-channel', 'data-day', 'data-filter', 'data-cat', 'data-comp', 'id'].map((a) => [a, act.getAttribute(a)]).find((x) => x[1]) : null;
+    const act = document.activeElement, focusSel = act && m.contains(act) ? ['data-key', 'data-channel', 'data-day', 'data-sport', 'data-filter', 'data-cat', 'data-comp', 'id'].map((a) => [a, act.getAttribute(a)]).find((x) => x[1]) : null;
     const oldMatch = m.querySelector('.ws-match');
     const first = !W.lastHTML;
     W.lastHTML = html;
@@ -3311,9 +3418,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     else if (d.favEvent) { toggleFavorite('event', d.favEvent); }
     else if (d.favItem) { fire(d.favItem === 'vod' ? 'data-vod-favorite' : 'data-addon-favorite', d.key); scheduleRefresh(); }
     else if (d.day != null && d.day !== '') { W.day = +d.day; W.filter = 'todos'; W.comp = 'Todos'; loadBoards(ymd(new Date(Date.now() + W.day * 864e5))); paint(true); }
-    else if (d.filter) { W.filter = d.filter; paint(true); }
-    else if (d.sport) { W.sport = d.sport; W.comp = 'Todos'; paint(true); }
-    else if (d.comp) { W.comp = d.comp; paint(true); }
+    else if (d.sport) { W.sport = d.sport; W.comp = 'Todos'; paint(true); main().querySelector('[data-sport][aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'}); }
     else if (d.cat) {
       const menu = t.closest('details');
       if (menu) menu.open = false;
@@ -3553,7 +3658,48 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     }
     const ext = document.getElementById('external-player'); if (ext) { ext.innerHTML = ic('ext') + '<span>Abrir fora</span>'; ext.title = 'Abrir a transmissão em outra aba'; }
     if (fsBtn) { fsBtn.innerHTML = ic('full') + '<span>Tela cheia</span>'; fsBtn.title = 'Tela cheia (ou clique duas vezes no vídeo)'; }
-    // cabeçalho com logo e selo ao vivo; progresso do programa; zapear
+    // Em tela cheia o vídeo ocupa a área inteira, inclusive sob os controles.
+    let hideTimer;
+    const fullFrame = () => document.fullscreenElement?.classList.contains('browser-live-frame') &&
+      document.fullscreenElement.contains(stage) ? document.fullscreenElement : null;
+    function revealLiveControls() {
+      const frame = fullFrame();
+      if (!frame) return;
+      clearTimeout(hideTimer);
+      frame.classList.remove('ws-idle');
+      hideTimer = setTimeout(() => {
+        if (frame !== fullFrame() || menuOpen || (toolbar.querySelector(':focus-visible') && !matchMedia('(pointer:coarse)').matches) || stage.querySelector('video')?.paused) return;
+        frame.classList.add('ws-idle');
+      }, 5000);
+    }
+    document.addEventListener('fullscreenchange', () => {
+      clearTimeout(hideTimer);
+      const frame = fullFrame();
+      const label = frame ? 'Sair da tela cheia' : 'Tela cheia';
+      fsBtn.title = label;
+      fsBtn.setAttribute('aria-label', label);
+      fsBtn.querySelector('span').textContent = label;
+      d.querySelector('.browser-live-frame')?.classList.remove('ws-idle');
+      if (!frame) return;
+      if (matchMedia('(pointer:coarse)').matches && !stage.querySelector('video')?.paused) frame.classList.add('ws-idle');
+      else revealLiveControls();
+    });
+    d.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') revealLiveControls(); });
+    d.addEventListener('pointerdown', revealLiveControls, true);
+    d.addEventListener('keydown', revealLiveControls, true);
+    toolbar.addEventListener('focusin', revealLiveControls);
+    toolbar.addEventListener('click', revealLiveControls);
+    toolbar.addEventListener('focusout', revealLiveControls);
+    stage.addEventListener('pause', revealLiveControls, true);
+    stage.addEventListener('playing', revealLiveControls, true);
+    // Em versões do Safari que só permitem tela cheia nativa no vídeo.
+    fsBtn.addEventListener('click', e => {
+      if (stage.requestFullscreen || document.fullscreenElement) return;
+      const video = stage.querySelector('video');
+      if (!video?.webkitEnterFullscreen) return;
+      e.stopImmediatePropagation();
+      try { video.webkitEnterFullscreen(); } catch (_) { toast('Inicie o vídeo antes de abrir a tela cheia.'); }
+    }, true);
     const zap = document.createElement('section'); zap.className = 'ws-zap'; d.appendChild(zap);
     function syncZap(rail) {
       const end = rail.scrollWidth - rail.clientWidth;
