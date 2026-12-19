@@ -304,7 +304,6 @@ html.ws-on dialog.web-vod-mode>.ws-close-pin{display:none}
 html.ws-on .ws-close-pin .ws-dh-x:hover{background:#222d3d;transform:scale(1.06)}
 html.ws-on .ws-close-pin .ws-dh-x:active{transform:scale(.93)}
 .ws-vh-art img{position:absolute;inset:0;transition:none;transform:none}
-.ws-vh-art .ws-previous-art{z-index:1;pointer-events:none}
 .ws-scene .ws-dh-bg,.ws-dh-bg{transform:none;transition:opacity .24s ease-out}
 .ws-top{transition:background-color .17s ease-out}
 .ws-top.is-scrolled{background:#0b0d12f5;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -865,7 +864,20 @@ html.ws-on .vod-episode[aria-expanded=true]{background:#1b3559;border-color:#79b
 .ws-ep-menu header button:hover{background:#ffffff20}
 .ws-ep-options{min-height:0;overflow-y:auto;padding:3px 12px 12px;overscroll-behavior:contain;scrollbar-width:thin}
 .ws-ep-options .ws-source{height:auto;min-height:52px;width:100%;justify-content:flex-start;padding:10px 12px;gap:10px;color:#f3f6fc;background:#ffffff06;border-color:#ffffff17;font-size:14px}
-.ws-ep-options .ws-source+.ws-source{margin-top:7px}
+.ws-source-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:8px}
+.ws-source-row+.ws-source-row{margin-top:7px}
+.ws-preplay .ws-source-row{margin:0}
+.ws-source-row .ws-source{min-width:0;height:auto;min-height:52px;padding:9px 12px;white-space:normal}
+.ws-source-row .ws-source small{min-width:0;white-space:normal;line-height:1.35}
+html.ws-on .ws-source-row button.ws-vlc{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:46px;width:auto;padding:6px 10px;margin:0;border:1px solid #ffffff20;border-radius:12px;background:#ffffff09;color:#f5f7fc;font-size:13px;font-weight:650}
+html.ws-on .ws-source-row button.ws-vlc::after{content:none}
+html.ws-on .ws-source-row button.ws-vlc:is(:hover,:focus-visible){background:#ff932322;border-color:#ffa04c;transform:none}
+.ws-vlc-note{color:#b6c4db;font-size:12px;line-height:1.45;margin:9px 2px}
+@media(max-width:480px){
+  html.ws-on .ws-source-row button.ws-vlc{padding:6px;gap:1px;flex-direction:column;font-size:11px}
+  .ws-source-row .ws-source{flex-wrap:wrap;gap:4px 8px}
+  .ws-source-row .ws-source svg{display:none}
+}
 .ws-ep-options .ws-source small{margin-left:auto;text-align:right;color:#b6c4db}
 .ws-ep-options .ws-source svg{color:#8abaff;width:18px;height:18px}
 .ws-ep-options .ws-source:disabled{opacity:.64;cursor:default;transform:none}
@@ -2513,7 +2525,67 @@ const WebVodSources = (() => {
     video.src = url;
     video.load();
   }
-  return {secure,next,select,cancel};
+  // Um único link de mídia por arquivo. O endereço permanece local e nunca
+  // é passado a um conversor externo, a um comando ou ao nome do arquivo.
+  function playlist(url,title) {
+    const ns='http://xspf.org/ns/0/';
+    const doc=document.implementation.createDocument(ns,'playlist');
+    doc.documentElement.setAttribute('version','1');
+    const list=doc.documentElement.appendChild(doc.createElementNS(ns,'trackList'));
+    const track=list.appendChild(doc.createElementNS(ns,'track'));
+    track.appendChild(doc.createElementNS(ns,'location')).textContent=url.href;
+    track.appendChild(doc.createElementNS(ns,'title')).textContent=title;
+    const xml=new XMLSerializer().serializeToString(doc);
+    const link=document.createElement('a');
+    const blob=URL.createObjectURL(new Blob([xml],{type:'application/xspf+xml'}));
+    link.href=blob;
+    link.download='Minha TV - '+title.replace(/[^\p{L}\p{N} ._-]/gu,' ').trim().slice(0,108)+'.xspf';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(blob),60000);
+  }
+  function addVlc(panel,entries,ep,title) {
+    const note=document.createElement('div');
+    note.className='ws-vlc-note';
+    note.setAttribute('role','status');
+    const options=panel.querySelectorAll('[data-preplay],[data-web-choice]');
+    let added=false;
+    options.forEach((button,i)=>{
+      const entry=entries[i];
+      if (!entry || !secure(entry.url) || !/^https?:\/\/[^\s\\]+$/i.test(entry.url)) return;
+      const url=new URL(entry.url);
+      const version=entry.version==='dub'?'Dublado':entry.version==='leg'?'Legendado':'';
+      const label=[version,'Fonte '+(entry.index+1)].filter(Boolean).join(' · ');
+      const caption=[title,ep && 'T'+ep.season+' E'+ep.episode,label].filter(Boolean).join(' - ');
+      const row=document.createElement('div');
+      row.className='ws-source-row';
+      const vlc=document.createElement('button');
+      vlc.type='button';
+      vlc.className='ws-vlc';
+      vlc.dataset.vlcSource=i;
+      vlc.title='Abrir no VLC · '+label+' (.xspf)'+(url.protocol==='http:'?' · HTTP sem criptografia':'');
+      vlc.setAttribute('aria-label',vlc.title);
+      vlc.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="#ff923c" d="M10 3a2 2 0 0 1 4 0l5 15 3 1v3H2v-3l3-1z"/><path fill="white" d="M9.1 5.7q3 1 5.8 0l1 3q-4 1.4-7.8 0zm-2 6q5 1.7 9.8 0l1 3q-6 2.1-11.8 0z"/></svg><span>VLC</span>';
+      vlc.onclick=e=>{
+        e.preventDefault();
+        e.stopPropagation();
+        cancel();
+        playlist(url,caption);
+        note.textContent='Abra o .xspf baixado no VLC. Não compartilhe o arquivo, pois ele contém o link de acesso.'+
+          (url.protocol==='http:'?' Esta fonte usa HTTP sem criptografia.':'');
+        row.after(note);
+        note.scrollIntoView({block:'nearest'});
+      };
+      button.title='Assistir no navegador · '+label;
+      button.before(row);
+      row.append(button,vlc);
+      added=true;
+    });
+    if (added) {
+      note.textContent='Escolha uma fonte para assistir aqui ou baixe o atalho para o VLC.';
+      panel.append(note);
+    }
+  }
+  return {secure,next,select,cancel,addVlc};
 })();
 
 // Browser capabilities. Android keeps its native player and its existing TV transport.
@@ -2741,7 +2813,10 @@ const WebVodSources = (() => {
           if (player!==current || !active() || player.sheet!=='source-list') return;
           const pos=player.video.currentTime;nextPaused=player.video.paused;setVodVideo(i,pos);
         });
-      }})),'source-list');}
+      }})),'source-list');
+    WebVodSources.addVlc(player.root.querySelector('.web-vod-choices'),
+      vod.sources.map((url,index)=>({url,index,version:vod.version})),episode(),item()?.title);
+  }
   function retry(){const kind=player.kind,pos=player.video.currentTime;nextPaused=player.video.paused;if(kind==='vod')setVodVideo(vod.source,pos);else{const index=player.sourceIndex;nextPosition=pos;playAddonSource(index);}}
   function seasons(){const values=[...new Set(episodes().map(ep=>ep.season))];sheet('Temporadas',values.map(n=>({label:n===0?'Especiais':'Temporada '+n,selected:n===player.season,run:()=>{player.season=n;episodeList(n);}})),'seasons');}
   function episodeList(n){sheet('Temporada '+n,episodes().filter(ep=>ep.season===n).map(ep=>({label:'E'+ep.episode+(ep.title?' · '+ep.title:''),selected:ep===episode(),run:()=>selectEpisode(ep)})),'episodes');}
@@ -3257,12 +3332,13 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   const artCache = new Map();
   function findArt(item) {
     if (item.background && item.logo) return Promise.resolve({ background: item.background, logo: item.logo });
-    const type = item.type === 'series' ? 'series' : 'movie', title = clean(item.title), ck = `${type}:${norm(title)}:${item.year || ''}`;
+    const type = item.type === 'series' ? 'series' : 'movie', title = clean(item.title);
+    const ck = JSON.stringify([type,item.key,item.tmdb,title,item.year,item.background,item.logo]);
     if (artCache.has(ck)) return artCache.get(ck);
     const p = fetch(`https://v3-cinemeta.strem.io/catalog/${type}/top/search=${encodeURIComponent(title)}.json`, { credentials: 'omit' }).then((r) => (r.ok ? r.json() : null)).then(async (data) => {
       const metas = Array.isArray(data && data.metas) ? data.metas : []; const y = String(item.year || '').match(/\d{4}/);
       const pool = y ? metas.filter((m) => String(m.releaseInfo || '').includes(y[0])) : metas;
-      const hit = (pool.length ? pool : metas).find((m) => /^https:\/\//.test(m.background || '') && norm(clean(m.name)) === norm(title)) || pool.find((m) => /^https:\/\//.test(m.background || ''));
+      const hit = pool.find(m => m.name && titleName(m.name) === titleName(title) && /^https:\/\//.test(m.background || ''));
       if (!hit || !hit.id) return { background: item.background || '', logo: item.logo || '' };
       let logo = `https://images.metahub.space/logo/medium/${encodeURIComponent(hit.id)}/img`, description = '', background = hit.background;
       try { const d = await (await fetch(`https://v3-cinemeta.strem.io/meta/${type}/${encodeURIComponent(hit.id)}.json`, { credentials: 'omit' })).json(); if (d && d.meta) { logo = d.meta.logo || logo; background = d.meta.background || background; } } catch (_) {}
@@ -3868,8 +3944,8 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       img.src = url;
       try { await img.decode(); return img.naturalWidth ? img : null; } catch (_) { return null; }
     };
-    const backdrop = loadImage(bigImg(art.background || item.background || item.image));
-    const logo = loadImage(art.logo || item.logo);
+    const backdrop = loadImage(bigImg(item.background || art.background || item.image));
+    const logo = loadImage(item.logo || art.logo);
     const limited = (p,ms)=>Promise.race([p,new Promise(resolve=>setTimeout(()=>resolve(null),ms))]);
     const [picture,mark] = await Promise.all([limited(backdrop,3300),limited(logo,quick ? 220 : 1600)]);
     return {picture,mark,description:art.description};
@@ -3909,14 +3985,15 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     if (!box || !item) return;
     clearTimeout(heroTimer); clearTimeout(warmTimer);
     const dots=box.querySelectorAll('[data-hero]');
-    dots.forEach((dot,i)=>dot.classList.toggle('is-on',i===index));
+    box.removeAttribute('aria-busy');
     if (index===W.heroIndex) { rotateHero(); return; }
+    box.setAttribute('aria-busy','true');
     const prepared = nextHero?.key===item.key ? nextHero.assets : heroAssets(item,true);
     nextHero=null;
     const assets=await prepared;
-    if (request!==heroRequest || !box.isConnected || heroList[index]?.key!==item.key) return;
-    if (automatic && !heroVisible(box)) {
-      dots.forEach((dot,i)=>dot.classList.toggle('is-on',i===W.heroIndex));
+    if (request!==heroRequest || !box.isConnected) return;
+    box.removeAttribute('aria-busy');
+    if (heroList[index]?.key!==item.key || (automatic && !heroVisible(box))) {
       rotateHero(); return;
     }
     // Só o destaque muda. As fileiras e a posição da rolagem ficam intactas.
@@ -3928,14 +4005,9 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     W.blocks[Array.prototype.indexOf.call(box.parentElement.children,box)]=fresh.outerHTML;
     W.lastHTML=W.lastHTML.replace(previous,()=>markup);
     applyHeroArt(fresh,item,assets);
-    const old=box.querySelector('#ws-vh-img');
-    if (allowMotion() && old?.naturalWidth && assets.picture) {
-      old.removeAttribute('id');old.className='is-on ws-previous-art';
-      fresh.querySelector('.ws-vh-art').prepend(old);
-      const fade=old.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out'});
-      fade.onfinish=()=>old.remove();
-    }
+    // Substitua arte, título e ações juntos. A animação de entrada pertence à nova capa.
     fresh.dataset.painted=item.key;
+    dots.forEach((dot,i)=>dot.classList.toggle('is-on',i===index));
     const focused=dots[index]===document.activeElement;
     fresh.querySelector('.ws-vh-dots').replaceWith(box.querySelector('.ws-vh-dots'));
     box.replaceWith(fresh);
@@ -4602,6 +4674,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     menu.innerHTML = '<header><div><small id="ws-ep-caption">Temporada '+h(ep.season)+' · Episódio '+h(ep.episode)+'</small>'+
       '<h3 id="ws-ep-heading">Escolha a fonte</h3></div><button type="button" aria-label="Fechar fontes">'+ic('close')+'</button></header>'+
       '<div class="ws-ep-options">'+options+'</div>';
+    WebVodSources.addVlc(menu.querySelector('.ws-ep-options'),entries,ep,vod.selected?.title);
     const dismiss = menu.querySelector('header button');
     const first = menu.querySelector('[data-preplay]:not(:disabled)') || dismiss;
     first.autofocus = true;
@@ -4655,7 +4728,8 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     });
     menu.addEventListener('keydown',e=>{
       if (e.key!=='ArrowUp' && e.key!=='ArrowDown') return;
-      const items = [...menu.querySelectorAll('[data-preplay]:not(:disabled)')];
+      const column = e.target.closest('[data-vlc-source]') ? '[data-vlc-source]' : '[data-preplay]:not(:disabled)';
+      const items = [...menu.querySelectorAll(column)];
       if (!items.length) return;
       e.preventDefault();
       const i = items.indexOf(document.activeElement);
@@ -4688,6 +4762,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     panel.tabIndex = -1;
     if (!panel.isConnected) hero.querySelector('.ws-vh-actions').after(panel);
     panel.innerHTML = '<strong>Escolha a fonte</strong><button class="ws-preclose" aria-label="Fechar fontes">' + ic('close') + '</button>' + options;
+    WebVodSources.addVlc(panel,entries,null,vod.selected?.title);
     panel.onclick = (event) => {
       const button = event.target.closest('button'); if (!button) return;
       const choice = entries[button.dataset.preplay];
