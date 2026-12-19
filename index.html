@@ -845,6 +845,8 @@ html.ws-on .ws-table-full td:nth-child(2){white-space:nowrap}
 .ws-player-box .ws-mini-search{width:100%;max-width:100%;padding:10px;border:1px solid #394355;border-radius:10px;background:#10131a;color:#fff}
 
 .ws-preplay button:disabled{opacity:.55;cursor:default}
+.ws-preplay .ws-source small{margin-left:auto;text-align:right}
+html.ws-on button[data-preplay][aria-busy],html.ws-on button[data-web-choice][aria-busy]{cursor:progress;color:#abd1ff;background:#1c304e}
 /* Fontes de um episódio, fora das duas áreas de rolagem da ficha. */
 html.ws-on dialog.ws-ep-menu{
   position:fixed;inset:0;margin:auto;width:min(356px,100vw - 24px);max-width:none;max-height:calc(100dvh - 24px);
@@ -1550,7 +1552,7 @@ function chooseVodSources() {
   if (!names.includes(vod.version)) vod.version = names.includes('dub') ? 'dub' : names[0];
   vod.sources = versions[vod.version] || [];
   $('vod-version').innerHTML = names.map(v => `<option value="${v}" ${v === vod.version ? 'selected' : ''}>${v === 'dub' ? 'Dublado' : 'Legendado'}</option>`).join('');
-  $('vod-source').innerHTML = vod.sources.map((src, i) => `<option value="${i}">Fonte ${i + 1}${src.startsWith('http:') ? ' · requer HTTPS' : ''}</option>`).join('');
+  $('vod-source').innerHTML = vod.sources.map((src, i) => `<option value="${i}">Fonte ${i + 1}</option>`).join('');
   $('vod-next').hidden = !vod.episode || vod.episodes.indexOf(vod.episode) >= vod.episodes.length - 1;
 }
 function startVod(episode = null, resume = true, choice = null) {
@@ -1562,7 +1564,7 @@ function startVod(episode = null, resume = true, choice = null) {
   setVodVideo(choice?.index ?? Math.max(0, vod.sources.findIndex(src => src.startsWith('https:'))), seek);
 }
 function setVodVideo(index, seek = 0) {
-  stopVodVideo(); const token = vod.playbackToken, src = vod.sources[index]; vod.source = index;
+  stopVodVideo(); const token = vod.playbackToken, src = WebVodSources.secure(vod.sources[index]); vod.source = index;
   $('vod-screen').hidden = false; $('vod-playback-controls').hidden = false; $('vod-source').value = String(index);
   if (!src || src.startsWith('http:')) { $('vod-screen').innerHTML = `<div class="player-message">${icon('info')}<h3>Esta fonte não está disponível em HTTPS</h3><p>Selecione outra fonte para assistir neste navegador.</p></div>`; vodPlaybackStatus('O servidor precisa oferecer uma conexão HTTPS para reproduzir neste site.', true); return; }
   const video = document.createElement('video'); video.id = 'vod-video'; video.controls = true; video.playsInline = true; video.preload = 'metadata'; if (vod.selected.image) video.poster = vod.selected.image;
@@ -1573,7 +1575,7 @@ function setVodVideo(index, seek = 0) {
   video.addEventListener('canplay', () => { clearTimeout(vod.stallTimer); vodPlaybackStatus(''); });
   video.addEventListener('timeupdate', () => { if (Date.now() - vod.savedAt > 5000) { vod.savedAt = Date.now(); persistVodProgress(); } });
   video.addEventListener('pause', persistVodProgress); video.addEventListener('ended', () => { persistVodProgress(); if (vod.episode && !$('vod-next').hidden) vodPlaybackStatus('Episódio concluído. Toque em “Próximo episódio” para continuar.'); });
-  video.addEventListener('error', () => { if (token !== vod.playbackToken) return; clearTimeout(vod.stallTimer); if (index + 1 < vod.sources.length) { vodPlaybackStatus('Tentando outra fonte…'); setVodVideo(index + 1, seek); } else vodPlaybackStatus('O servidor não disponibilizou um vídeo compatível nesta conexão. Tente outra versão ou outra fonte. O catálogo pode continuar acessível mesmo quando o vídeo está indisponível.', true); });
+  video.addEventListener('error', () => { if (token !== vod.playbackToken) return; clearTimeout(vod.stallTimer); const nextSource = WebVodSources.next(vod.sources,index); if (nextSource != null) { vodPlaybackStatus('Tentando outra fonte…'); setVodVideo(nextSource, seek); } else vodPlaybackStatus('O servidor não disponibilizou um vídeo compatível nesta conexão. Tente outra versão ou outra fonte. O catálogo pode continuar acessível mesmo quando o vídeo está indisponível.', true); });
   vod.stallTimer = setTimeout(() => { if (token === vod.playbackToken && video.readyState < 2) vodPlaybackStatus('O vídeo está demorando para responder. Você pode tentar novamente ou escolher outra fonte.', true); }, 25000);
   video.src = src; video.play().catch(() => { if (token === vod.playbackToken && !video.error) vodPlaybackStatus('Toque no botão de reprodução do vídeo para começar.'); });
   $('vod-screen').scrollIntoView({ block: 'nearest', behavior: 'instant' });
@@ -2453,6 +2455,67 @@ const LiveSources=(()=>{
   return {acceptAPI,refresh,ready,media,direct:()=>!!playback,stop,providers:()=>providers,epg:()=>guides};
 })();
 
+// Apenas no site. O catálogo original e a numeração das fontes são preservados.
+const WebVodSources = (() => {
+  function secure(src) {
+    if (!src) return '';
+    try {
+      const url = new URL(src);
+      if (url.username || url.password || !['http:', 'https:'].includes(url.protocol)) return '';
+      url.protocol = 'https:';
+      return url.href;
+    } catch { return ''; }
+  }
+  function next(sources,index) {
+    const order = sources.map((_,i)=>i).filter(i=>secure(sources[i]));
+    // Prefira os links HTTPS originais antes de tentar promover os demais.
+    order.sort((a,b)=>Number(sources[a].startsWith('http:'))-Number(sources[b].startsWith('http:')));
+    return order[order.indexOf(index)+1];
+  }
+
+  let pending;
+  function cancel() { pending?.(); }
+  function select(button,src,play) {
+    if (!button || button.hasAttribute('aria-busy')) return;
+    cancel();
+    if (src.startsWith('https:')) { play(); return; }
+    const url = secure(src);
+    if (!url) return;
+    // Uma requisição HEAD não comprova que o navegador consegue ler o vídeo.
+    // Teste só a opção escolhida e preserve o player atual até a confirmação.
+    const video = document.createElement('video');
+    const label = button.querySelector('small') || button;
+    const initial = label.dataset.original || label.textContent;
+    label.dataset.original = initial;
+    label.setAttribute('aria-live','polite');
+    label.textContent = initial + ' · Verificando…';
+    button.setAttribute('aria-busy','true');
+    const timeout = setTimeout(()=>finish(false),12000);
+    const abort = () => finish(null);
+    pending = abort;
+    function finish(ok) {
+      if (pending !== abort) return;
+      pending = null;
+      clearTimeout(timeout);
+      video.onloadedmetadata = video.onerror = null;
+      video.removeAttribute('src');
+      video.load();
+      button.removeAttribute('aria-busy');
+      label.textContent = ok === false ? initial + ' · Falhou, tentar de novo' : initial;
+      if (!button.isConnected || button.closest('[hidden],dialog:not([open])')) return;
+      if (ok) play();
+    }
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.onloadedmetadata = () => finish(video.videoWidth>0 && video.videoHeight>0);
+    video.onerror = () => finish(false);
+    video.src = url;
+    video.load();
+  }
+  return {secure,next,select,cancel};
+})();
+
 // Browser capabilities. Android keeps its native player and its existing TV transport.
 (function(){
   if(document.documentElement.classList.contains('tv-ui'))return;
@@ -2653,7 +2716,7 @@ const LiveSources=(()=>{
     pane.querySelector('.web-vod-choices').innerHTML=items.map((c,i)=>`<button data-web-choice="${i}" ${c.disabled?'disabled':''} ${c.selected?'aria-current="true"':''}>${c.selected?'✓ ':''}${esc(c.label)}</button>`).join('');
     focus(pane.querySelector('[aria-current=true]:not(:disabled)')||pane.querySelector('button:not(:disabled)'));
   }
-  function closeSheet(){if(!active())return;player.sheet='';player.root.querySelector('.web-vod-sheet').hidden=true;focus(player.surface);show();}
+  function closeSheet(){WebVodSources.cancel();if(!active())return;player.sheet='';player.root.querySelector('.web-vod-sheet').hidden=true;focus(player.surface);show();}
   function choose(i){const c=choices[i];if(c&&!c.disabled)c.run();}
   function options(){sheet('Opções',[
     ...(episodes().length?[{label:'Temporadas e episódios',run:()=>seasons()}]:[]),
@@ -2672,7 +2735,13 @@ const LiveSources=(()=>{
       {label:'Escolher fonte · '+vod.sources.length+' disponíveis',run:sourceList}
     ],'sources');
   }
-  function sourceList(){sheet('Fontes disponíveis',vod.sources.map((url,i)=>({label:'Fonte '+(i+1),selected:i===vod.source,disabled:!url.startsWith('https:'),run:()=>{const pos=player.video.currentTime;nextPaused=player.video.paused;setVodVideo(i,pos);}})),'source-list');}
+  function sourceList(){sheet('Fontes disponíveis',vod.sources.map((url,i)=>({label:'Fonte '+(i+1),selected:i===vod.source,disabled:!WebVodSources.secure(url),run:()=>{
+        const current=player, button=player.root.querySelector('[data-web-choice="'+i+'"]');
+        WebVodSources.select(button,url,()=>{
+          if (player!==current || !active() || player.sheet!=='source-list') return;
+          const pos=player.video.currentTime;nextPaused=player.video.paused;setVodVideo(i,pos);
+        });
+      }})),'source-list');}
   function retry(){const kind=player.kind,pos=player.video.currentTime;nextPaused=player.video.paused;if(kind==='vod')setVodVideo(vod.source,pos);else{const index=player.sourceIndex;nextPosition=pos;playAddonSource(index);}}
   function seasons(){const values=[...new Set(episodes().map(ep=>ep.season))];sheet('Temporadas',values.map(n=>({label:n===0?'Especiais':'Temporada '+n,selected:n===player.season,run:()=>{player.season=n;episodeList(n);}})),'seasons');}
   function episodeList(n){sheet('Temporada '+n,episodes().filter(ep=>ep.season===n).map(ep=>({label:'E'+ep.episode+(ep.title?' · '+ep.title:''),selected:ep===episode(),run:()=>selectEpisode(ep)})),'episodes');}
@@ -4563,6 +4632,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     }
     function finish(choice) {
       if (signal.aborted) return;
+      WebVodSources.cancel();
       events.abort();
       trigger.removeAttribute('aria-expanded');
       menu.close();
@@ -4574,7 +4644,10 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     menu.addEventListener('cancel',e=>{ e.preventDefault(); finish(); });
     menu.addEventListener('click',e=>{
       const option = e.target.closest('[data-preplay]');
-      if (option && !option.disabled) return finish(entries[option.dataset.preplay]);
+      if (option && !option.disabled) {
+        const choice=entries[option.dataset.preplay];
+        return WebVodSources.select(option,choice.url,()=>finish(choice));
+      }
       if (dismiss.contains(e.target)) return finish();
       if (e.target !== menu) return;
       const r = menu.getBoundingClientRect();
@@ -4603,10 +4676,10 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const entries = Object.entries((ep || vod.selected)?.versions || {}).flatMap(([version, urls]) =>
       urls.map((url, index) => ({ version, index, url })));
     const options = entries.length ? entries.map(({version,index,url}, n) =>
-      '<button type="button" class="ws-source" ' + (url.startsWith('http:') ? 'disabled ' : '') + 'data-preplay="' + n + '">' +
-      (ep ? ic(url.startsWith('http:') ? 'info' : 'play') : '') +
+      '<button type="button" class="ws-source" ' + (WebVodSources.secure(url) ? '' : 'disabled ') + 'data-preplay="' + n + '">' +
+      (ep ? ic('play') : '') +
       '<b>' + h(version === 'dub' ? 'Dublado' : version === 'leg' ? 'Legendado' : version) +
-      '</b><small>Fonte ' + (index + 1) + (url.startsWith('http:') ? ' · requer HTTPS' : '') + '</small></button>').join('') :
+      '</b><small>Fonte ' + (index + 1) + '</small></button>').join('') :
       '<p role="status">Nenhuma fonte disponível para este título.</p>';
     if (ep) return episodeSources(dialog,trigger,ep,entries,options);
     const panel = hero.querySelector('.ws-preplay') || document.createElement('section');
@@ -4618,9 +4691,16 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     panel.onclick = (event) => {
       const button = event.target.closest('button'); if (!button) return;
       const choice = entries[button.dataset.preplay];
-      panel.remove();
-      if (!choice) { hero.querySelector('[data-dh="more"]').focus(); return; }
-      startVod(ep, true, choice);
+      if (!choice) {
+        WebVodSources.cancel();
+        panel.remove();
+        hero.querySelector('[data-dh="more"]').focus();
+        return;
+      }
+      WebVodSources.select(button,choice.url,()=>{
+        panel.remove();
+        startVod(ep,true,choice);
+      });
     };
     (panel.querySelector('[data-preplay]:not(:disabled)') || panel).focus({preventScroll:true});
     panel.scrollIntoView({block:'nearest'});
@@ -4951,7 +5031,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     dialog.addEventListener('click', (e) => {
       const b = e.target.closest('[data-dh]'); if (!b) return; e.stopPropagation();
       const act = b.dataset.dh, it = detailItem(dialog);
-      if (act === 'play') { delete dialog.dataset.waitSources; dialog.querySelector('.ws-preplay')?.remove(); tryPlay(dialog, false); }
+      if (act === 'play') { WebVodSources.cancel(); delete dialog.dataset.waitSources; dialog.querySelector('.ws-preplay')?.remove(); tryPlay(dialog, false); }
       else if (act === 'fav' && it) { fire(it.kind === 'vod' ? 'data-vod-favorite' : 'data-addon-favorite', it.key); setTimeout(() => decorate(dialog), 50); scheduleRefresh(); }
       else if (act === 'more') moreSources(dialog);
       else if (act === 'close') { const c = dialog.querySelector('[data-action="close-vod"], [data-addon-action="close"], .dialog-header .icon-button'); if (c) c.click(); else dialog.close(); }
@@ -4967,6 +5047,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       moreSources(dialog);
     }).observe(dialog, {childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
     dialog.addEventListener('close', () => {
+      WebVodSources.cancel();
       loadingDetails.get(dialog)?.();
       delete dialog.wsSourcesReady;
       delete dialog.dataset.waitSources;
