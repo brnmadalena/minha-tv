@@ -915,6 +915,120 @@ html.ws-on .ws-live .browser-live-frame:fullscreen.ws-idle .ws-dbl{cursor:none}
 #ws .ws-catalog-credit summary:hover { color: #fff; }
 #ws .ws-catalog-credit img { margin: 10px 0 0; }
 #ws .ws-catalog-credit p { margin: 8px 0; }
+/* Coleções e detalhes do TMDB */
+.ws-feature,.ws-score,.ws-facts,.ws-trailer,.ws-discover-head,.ws-discover-head label,.ws-platform{display:flex;align-items:center}
+.ws-feature{gap:14px;font-size:14px;font-weight:600;color:#f4f7ff}
+.ws-feature>span:last-child{border-left:2px solid #68adff;padding-left:12px}
+.ws-score{display:inline-flex;gap:5px;color:#fff;font-size:15px;font-variant-numeric:tabular-nums;font-weight:700}
+.ws-score>span{color:#ffcf59;font-size:17px}
+.ws-score small{font-size:10px;letter-spacing:.05em;color:#b9c8db}
+.ws-discover{position:relative;margin:-12px 0 38px}
+.ws-discover-head{gap:12px;margin-bottom:12px}
+.ws-discover-head h2{margin:0;font-size:20px;letter-spacing:-.025em}
+.ws-discover-head>span{font-size:12px;color:#9ba9bf}
+.ws-discover-head a{color:inherit}
+.ws-discover-head label{position:relative;margin-left:auto;gap:10px;height:34px;padding:0 14px;border-radius:20px;background:#ffffff0e;border:1px solid #ffffff1a;color:#e7efff;font-size:13px;font-weight:600;white-space:nowrap}
+.ws-discover-head label:hover,.ws-discover-head label:focus-within{border-color:#87baff;background:#213047}
+.ws-discover-head select{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0;color-scheme:dark}
+.ws-platforms{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+#ws .ws-platform{position:relative;isolation:isolate;justify-content:center;gap:12px;height:74px;border:1px solid #ffffff1f;border-radius:15px;color:white;background:linear-gradient(110deg,var(--tint),transparent 115%),#12151d;box-shadow:inset 0 1px #ffffff0b;text-decoration:none;font-weight:650;font-size:16px;letter-spacing:-.025em;transition:transform .18s,border-color .18s,filter .18s}
+#ws .ws-platform:hover,#ws .ws-platform:focus-visible{transform:translateY(-3px);border-color:#ffffff70;filter:brightness(1.2)}
+.ws-platform img{border-radius:11px;box-shadow:0 4px 15px #0003}
+[data-service=netflix]{--tint:#73142191}
+[data-service=prime]{--tint:#045488a8}
+[data-service=disney]{--tint:#0460749c}
+[data-service=max]{--tint:#50338c85}
+[data-service=apple]{--tint:#70788460}
+[data-service=globo]{--tint:#bc4c2475}
+.ws-weekly{display:inline-block;font:500 12px/1.3 Inter,sans-serif;letter-spacing:0;color:#a3b5d1;margin-left:12px}
+#ws .ws-position{position:relative;isolation:isolate;flex:0 0 calc(var(--poster-width) * 1.39);padding-left:calc(var(--poster-width) * .39);box-sizing:border-box;scroll-snap-align:start;container-type:inline-size}
+.ws-position>span{position:absolute;z-index:-1;left:-.025em;top:.14em;font:900 125cqw/.98 Arial,sans-serif;letter-spacing:-.105em;color:#18273d;-webkit-text-stroke:1.6px #87b9f8;font-variant-numeric:tabular-nums}
+.ws-position:nth-child(10)>span{font-size:84cqw;top:.65em;left:-.07em;letter-spacing:-.15em}
+#ws .ws-position:nth-child(10){padding-left:calc(var(--poster-width) * .67);flex-basis:calc(var(--poster-width) * 1.67)}
+.ws-dh-copy{padding-top:52px}
+.ws-film-info{display:grid;gap:6px;min-width:0;font-size:13px;line-height:1.45;color:#d6deeb}
+.ws-film-info p{margin:0}
+.ws-film-info b{color:#a8b9cf;margin-right:6px}
+.ws-facts{flex-wrap:wrap;gap:12px;font-weight:600}
+.ws-trailer{gap:6px;min-height:34px;padding:0 13px;border:1px solid #ffffff30;border-radius:22px;text-decoration:none;background:#0e18268f;color:white}
+.ws-trailer:hover{background:#325380}
+.ws-trailer svg{width:13px;height:13px}
+.ws-film-info summary{cursor:pointer;color:#adceff;font-weight:600;padding:8px 0}
+.ws-related{display:flex;overflow-x:auto;gap:12px;padding:4px 0}
+.ws-related button{padding:0;border:0;background:none;color:white;flex:0 0 88px;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:12px;cursor:pointer}
+.ws-related img{display:block;width:100%;aspect-ratio:2/3;border-radius:7px}
+.ws-related button:hover{color:#8bc5ff}
+@media(max-width:1060px){.ws-platforms{grid-template-columns:repeat(3,1fr)}#ws .ws-platform{height:60px}}
+@media(max-width:620px){
+  .ws-discover{margin:0 0 32px}.ws-discover-head{gap:5px;display:grid;grid-template-columns:1fr auto}
+  .ws-discover-head h2{font-size:18px}.ws-discover-head label{grid-column:2;grid-row:1/3}
+  .ws-discover-head>span{grid-row:2;font-size:11px}.ws-platforms{gap:7px}
+  #ws .ws-platform{height:72px;gap:5px;flex-direction:column;border-radius:12px;font-size:12px}
+  .ws-platform img{width:32px;height:32px;border-radius:8px}
+  .ws-weekly{display:block;margin:4px 0 0;font-size:11px}
+  .ws-feature{gap:8px;font-size:12px}.ws-feature>span:last-child{padding-left:8px}
+  .ws-position>span{-webkit-text-stroke-width:1px}
+  .ws-dh-copy,.ws-vh-copy{min-width:0;width:100%;box-sizing:border-box}
+}
+@media(prefers-reduced-motion:reduce){#ws .ws-platform{transition:none}}
+.ws-dh:has(.ws-scene){display:block}
+.ws-scene{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;width:100%;min-height:clamp(340px,50vh,520px)}
+html.ws-on dialog.ws-detail:not(.web-vod-mode){margin:auto;inset:0;max-height:calc(100dvh - 32px)}
+.ws-scene .ws-dh-logo:not([hidden])+.ws-dh-title{font:600 16px/1.25 Inter,sans-serif;letter-spacing:-.01em;color:#eef4ff}
+.ws-scene .ws-dh-logo{max-height:120px}
+.ws-scene .ws-dh-syn{text-shadow:0 1px 3px #0009}
+.ws-cast{--faces:8}
+.ws-cast .ws-shelf a{flex-basis:calc((100% + 12px) / var(--faces) - 12px)}
+.ws-cast .ws-shelf a>span{max-width:94%;height:auto;aspect-ratio:1}
+@media(max-width:1000px){.ws-cast{--faces:6}}
+@media(max-width:760px){.ws-cast{--faces:5}}
+@media(max-width:620px){.ws-cast{--faces:4}}
+@media(max-width:440px){.ws-cast{--faces:3}}
+#ws .ws-position>span{font-size:106cqw;top:.22em;left:-.075em;transform:scaleX(.83);transform-origin:left}
+#ws .ws-position:nth-child(10)>span{font-size:81cqw;top:.55em}
+#ws .ws-discover+.ws-vrows{margin-top:-8px}
+#ws .ws-discover-head label>span{font-size:20px;line-height:1;transform:translateY(-2px)}
+.ws-scene .ws-dh-copy{max-width:min(680px,100%);padding-bottom:16px}
+.ws-scene .ws-dh-shade{background:linear-gradient(90deg,#10131af0 0%,#10131a92 52%,#10131a11 90%),linear-gradient(0deg,#10131a 0%,#10131a96 28%,transparent 70%)}
+.ws-age{border:1px solid #ffffff66;padding:1px 6px;border-radius:5px;line-height:1.4}
+.ws-film-panel{padding:6px clamp(20px,4vw,48px) 24px;background:#10131a;width:100%;box-sizing:border-box;min-width:0}
+.ws-strip>div:first-child{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.ws-strip h3{font-size:19px;letter-spacing:-.02em;margin:0 auto 0 0;color:#f8f9fc}
+.ws-strip button{border:1px solid #ffffff26;background:#ffffff09;color:#f3f6fb;display:grid;place-items:center;min-width:34px;min-height:34px;width:34px;height:34px;padding:0;border-radius:50%;cursor:pointer}
+.ws-strip button:disabled{opacity:.35;cursor:default}
+.ws-strip button:hover:not(:disabled){background:#ffffff20}
+.ws-strip button svg{width:17px;height:17px}
+.ws-shelf{display:flex;overflow-x:auto;overscroll-behavior-inline:contain;gap:12px;scroll-snap-type:x proximity;padding:3px 0 20px;scrollbar-width:none}
+.ws-shelf::-webkit-scrollbar{display:none}
+.ws-cast a{display:flex;align-items:center;flex-direction:column;gap:5px;text-align:center;text-decoration:none;color:#f7f9ff;flex:0 0 104px;min-width:0;scroll-snap-align:start}
+.ws-cast a>span{position:relative;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#202d41;box-shadow:0 0 0 1px #ffffff25;width:80px;height:80px;color:#bfdaff;font-size:20px;font-weight:700;margin-bottom:5px}
+.ws-cast img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.ws-cast strong,.ws-cast small{width:100%;overflow-wrap:anywhere;line-height:1.32;font-size:13px}
+.ws-cast small{color:#a6b4ca;font-size:12px}
+.ws-cast a:hover>span,.ws-cast a:focus-visible>span{box-shadow:0 0 0 2px #9ec7ff}
+.ws-info-folds details{border-top:1px solid #ffffff15;padding:0 0 2px}
+.ws-info-folds summary{font-size:15px;font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:15px 0;color:#eff3fa}
+.ws-info-folds summary::-webkit-details-marker{display:none}
+.ws-info-folds summary::after{content:"";width:7px;height:7px;border:solid #93a6c0;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:8px}
+.ws-info-folds details[open] summary::after{transform:rotate(225deg)}
+.ws-info-folds dl{display:grid;grid-template-columns:1fr 1fr;gap:15px 24px;margin:5px 0 16px;font-size:14px}
+.ws-info-folds dt{color:#93a6c0;font-size:12px;margin-bottom:4px}
+.ws-info-folds dd{margin:0;overflow-wrap:anywhere}
+.ws-info-folds details>a{display:inline-block;margin:4px 0 15px;color:#98c6ff;text-decoration:none;font-size:13px}
+.ws-offers{display:flex;flex-wrap:wrap;gap:12px 24px;margin:4px 0 12px}
+.ws-offers span{display:flex;align-items:center;gap:8px;font-size:13px}
+.ws-offers img{width:32px;height:32px;border-radius:8px}
+.ws-stills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.ws-stills img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px}
+.ws-info-folds .ws-related{gap:16px;padding-bottom:18px}
+.ws-info-folds .ws-related button{flex-basis:128px}
+@media(max-width:640px){
+ .ws-film-panel{padding:6px 18px 18px}.ws-cast a{flex-basis:86px}.ws-cast a>span{width:68px;height:68px}
+ .ws-cast strong,.ws-cast small{font-size:12px}.ws-strip h3{font-size:17px}
+ .ws-info-folds dl{grid-template-columns:1fr}.ws-stills{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ws-scene .ws-dh-shade{background:linear-gradient(0deg,#10131a 0%,#10131ad9 48%,#10131a33 100%)}
+ .ws-scene .ws-dh-copy{padding-top:100px}.ws-info-folds .ws-related button{flex-basis:92px}
+}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -2717,7 +2831,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   const tmdbImage = (path, size) => /^\/[\w.-]+\.(jpg|png|webp)$/i.test(path || '') ? 'https://image.tmdb.org/t/p/' + size + path : '';
   async function loadCatalog(type) {
     const cloud = window.MinhaTvCloudConfig, apiType = type === 'series' ? 'tv' : 'movie';
-    const key = 'minhatv:tmdb:v2:' + apiType;
+    const key = 'minhatv:tmdb:v3:' + apiType;
     const valid = d => d?.type === apiType && Array.isArray(d.genres) && d.titles && d.lists &&
       Object.values(d.lists).every(Array.isArray) && Object.keys(d.titles).length > 0;
     let cached;
@@ -2742,6 +2856,31 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     finally { clearTimeout(timer); }
   }
   const catalogReady = Promise.allSettled(['movie','series'].map(loadCatalog));
+  const serviceKeys = ['netflix','prime','max','disney','apple','globo'];
+  // Seleção editorial do Oscar de melhor filme. O ID sozinho pode apontar para homônimos.
+  const bestPicture = new Map([
+    [1054867,'Uma Batalha Após a Outra'],[1064213,'Anora'],[872585,'Oppenheimer'],
+    [545611,'Tudo em Todo o Lugar ao Mesmo Tempo'],[776503,'No Ritmo do Coração'],[581734,'Nomadland'],
+    [496243,'Parasita'],[490132,'Green Book: O Guia'],[399055,'A Forma da Água'],
+    [376867,'Moonlight: Sob a Luz do Luar'],[314365,'Spotlight: Segredos Revelados'],
+    [194662,'Birdman ou (A Inesperada Virtude da Ignorância)'],[76203,'12 Anos de Escravidão'],
+    [68734,'Argo'],[45269,'O Discurso do Rei'],[12162,'Guerra ao Terror'],
+    [12405,'Quem Quer Ser um Milionário'],[6977,'Onde os Fracos Não Têm Vez'],[1422,'Os Infiltrados'],
+    [1640,'Crash: No Limite'],[1574,'Chicago'],[453,'Uma Mente Brilhante'],[98,'Gladiador'],
+    [14,'Beleza Americana'],[1934,'Shakespeare Apaixonado'],[597,'Titanic'],[409,'O Paciente Inglês'],
+    [197,'Coração Valente'],[13,'Forrest Gump O Contador de Histórias'],[424,'A Lista de Schindler'],
+    [33,'Os Imperdoáveis'],[274,'O Silêncio dos Inocentes'],[581,'Dança com Lobos'],
+    [510,'Um Estranho no Ninho'],[240,'O Poderoso Chefão: Parte II'],[238,'O Poderoso Chefão']
+  ]);
+  const titleName = s => norm(clean(s)).replace(/[^\p{L}\p{N}]/gu,'');
+  function sameTitle(raw,t) {
+    const year = raw.year || VodCore.yearOf(raw.title);
+    return (!year || !t.year || year === t.year) && [t.name,t.original].some(n => n && titleName(raw.title) === titleName(n));
+  }
+  function scoreHTML(item) {
+    return item.votes >= 10 && item.rating > 0 && item.rating <= 10 ?
+      '<span class="ws-score" title="Nota da comunidade TMDB"><span aria-hidden="true">★</span> '+Number(item.rating).toFixed(1).replace('.',',')+' <small>TMDB</small></span>' : '';
+  }
   function catalogFor(type) {
     const data = catalogs.get(type);
     if (!data || !vod.ready || !vod.search.length) return null;
@@ -2750,17 +2889,21 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const series = type === 'series', want = series ? 's' : 'f';
     const names = new Map(data.genres.map(g => [g.id,genreLabel(g)]));
     const byId = new Map(), groups = new Map(), candidates = new Map(), byPoster = new Map();
+    const index = new Map(), byKey = new Map();
     for (const [id,t] of Object.entries(data.titles)) if (t.poster) byPoster.set(t.poster,Number(id));
     for (const raw of vod.search) {
       if (raw.type !== want) continue;
       const meta = vod.meta.get(raw.key) || vod.meta.get(VodCore.key(want,raw.title));
       if (!meta) continue;
       const id = Number(meta.tmdb) || byPoster.get('/' + (meta.image || '').split('/').pop()), t = data.titles[id];
-      if (t) {
+      if (id) {
+        if (!index.has(id)) index.set(id,[]);
+        index.get(id).push(raw);
+      }
+      if (t && sameTitle(raw,t)) {
         const year = raw.year || VodCore.yearOf(raw.title);
-        const exact = [t.name,t.original].some(name => name && norm(clean(name)) === norm(clean(raw.title)));
-        const score = (exact ? 4 : 0) + (year && year === t.year ? 2 : 0) + (meta.image && t.poster && meta.image.endsWith(t.poster) ? 1 : 0);
-        if (exact && (!year || !t.year || year === t.year) && score > (candidates.get(id)?.score || 0)) candidates.set(id,{raw,score});
+        const score = 1 + (year && year === t.year ? 2 : 0) + (meta.image && t.poster && meta.image.endsWith(t.poster) ? 1 : 0);
+        if (score > (candidates.get(id)?.score || 0)) candidates.set(id,{raw,score});
       }
       if (!meta.image) continue;
       for (let g of meta.genres || []) {
@@ -2777,21 +2920,39 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       item.background = tmdbImage(t.backdrop,'w1280');
       item.description = t.overview || item.description;
       item.year ||= t.year;
+      Object.assign(item,{tmdb:id,rating:t.rating,votes:t.votes,released:t.released});
       const genres = (t.genres || []).map(g => names.get(g)).filter(Boolean);
       if (genres.length) item.genres = genres;
       byId.set(id,item);
+      byKey.set(item.key,item);
     }
     const labels = {
-      trending: series ? 'Séries em alta' : 'Em alta',
-      new: (series ? 'Séries novas de ' : 'Lançamentos de ') + data.year,
-      rated: series ? 'Séries mais bem avaliadas' : 'Filmes mais bem avaliados',
-      popular: series ? 'Séries populares' : 'Filmes populares', anime:'Animes', drama:'Doramas'
+      trending: series ? 'Séries em alta' : 'Em alta', week:'Estreias dos últimos 7 dias',
+      brazil:series ? 'Séries brasileiras' : 'Cinema brasileiro',
+      new:(series ? 'Séries novas de ' : 'Lançamentos de ') + data.year,
+      rated:series ? 'Séries mais bem avaliadas' : 'Filmes mais bem avaliados',
+      short:series ? 'Minisséries' : 'Filmes de até 90 minutos',
+      nineties:'De volta aos anos 90', anime:'Animes', drama:'Doramas',
+      popular:series ? 'Séries populares' : 'Filmes populares'
     };
-    const rows = Object.entries(labels).map(([k,title]) => ({
-      title, items: uniq((data.lists[k] || []).map(id => byId.get(id)).filter(Boolean)), tmdb:true
-    })).filter(r => r.items.length);
+    const rows = [];
+    for (const key of [...Object.keys(labels), ...serviceKeys]) {
+      const service = data.providers?.[key], title = labels[key] || service?.name;
+      if (!title) continue;
+      const items = uniq((data.lists[key] || []).map(id=>byId.get(id)).filter(Boolean));
+      if (key === 'week') items.sort((a,b)=>String(b.released).localeCompare(String(a.released)));
+      if (items.length) rows.push({title,items,tmdb:true,collection:key,service});
+    }
     if (!rows.length) return null;
-    const result = {data, search:vod.search, meta:vod.meta, rows, groups};
+    if (!series) {
+      const items = [];
+      for (const [id,name] of bestPicture) {
+        const raw = index.get(id)?.find(i=>titleName(i.title)===titleName(name));
+        if (raw) items.push(byKey.get(raw.key) || vodItem(raw));
+      }
+      if (items.length) rows.splice(3,0,{title:'Vencedores do Oscar de Melhor Filme',items,collection:'oscar'});
+    }
+    const result = {data,search:vod.search,meta:vod.meta,rows,groups,index,byKey};
     matched.set(type,result);
     return result;
   }
@@ -2830,7 +2991,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const c = catalogFor(type);
     if (!c) return '';
     const stamp = new Date(c.data.updated).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'});
-    return '<details class="ws-catalog-credit"><summary>Sobre o catálogo · TMDB</summary><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer"><img width="110" alt="TMDB" loading="lazy" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"></a><p>Seleções do TMDB atualizadas em '+h(stamp)+' (Brasília). Os gêneros incluem também os demais títulos do Saimo. Seus addons mantêm as próprias listas.</p><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></details>';
+    return '<details class="ws-catalog-credit"><summary>Sobre o catálogo · TMDB</summary><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer"><img width="110" alt="TMDB" loading="lazy" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"></a><p>Seleções do TMDB atualizadas em '+h(stamp)+' (Brasília). Disponibilidade de streaming no Brasil por JustWatch. A reprodução depende das fontes cadastradas. Os gêneros incluem também os demais títulos do Saimo. Seus addons mantêm as próprias listas.</p><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></details>';
   }
   function genreRows(type) {
     if (!vod.ready || !vod.search.length) return [];
@@ -2889,6 +3050,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const [view, arg] = route();
     const changed = view !== W.view || arg !== W.arg;
     if (changed) { ++miniRequest; stopMini(); miniGame = null; miniList = []; }
+    if (changed) W.heroIndex = 0;
     W.view = view; W.arg = arg;
     root.querySelectorAll('[data-go]').forEach((a) => a.classList.toggle('is-on', a.dataset.go === view || (view === 'jogo' && a.dataset.go === 'agenda')));
     if (view === 'conta') { R.classList.add('ws-legacy'); if (state.view !== 'conta') baseNavigate('conta'); main().innerHTML = ''; W.lastHTML = ''; window.scrollTo(0, 0); return; }
@@ -3038,8 +3200,12 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   }
   function rowHTML(row) {
     const all = row.ranked ? row.items : uniq(row.items), more = row.more && all.length > 7;
-    const cards = all.slice(0, 24).map(it => posterCard(row, it)).join('');
-    return `<section class="ws-row" data-row="${h(row.title)}"><div class="ws-row-head"><h2>${h(row.title)}</h2>${more ? `<a class="ws-more ws-more-btn" href="#${h(row.more)}/ver/${h(slug(row.title))}">Ver mais <span>${all.length}</span>${ic('right')}</a>` : ''}</div><div class="ws-rail-wrap"><button class="ws-rail-btn l" data-rail="-1" aria-label="Voltar">${ic('left')}</button><div class="ws-rail ws-posters">${cards}</div><button class="ws-rail-btn r" data-rail="1" aria-label="Avançar">${ic('right')}</button></div></section>`;
+    const cards = (row.preview || all.slice(0,24)).map((it,i) => {
+      const card = posterCard(row,it);
+      return row.numbered ? '<div class="ws-position"><span aria-hidden="true">'+(i+1)+'</span>'+card+'</div>' : card;
+    }).join('');
+    const heading = row.numbered ? 'Top '+Math.min(10,all.length)+' da semana' : row.title;
+    return `<section class="ws-row" data-row="${h(row.title)}"><div class="ws-row-head"><h2>${h(heading)}${row.numbered ? '<small class="ws-weekly">Em alta · TMDB</small>' : ''}</h2>${more ? `<a class="ws-more ws-more-btn" href="#${h(row.more)}/ver/${h(slug(row.title))}">Ver mais <span>${all.length}</span>${ic('right')}</a>` : ''}</div><div class="ws-rail-wrap"><button class="ws-rail-btn l" data-rail="-1" aria-label="Voltar">${ic('left')}</button><div class="ws-rail ws-posters">${cards}</div><button class="ws-rail-btn r" data-rail="1" aria-label="Avançar">${ic('right')}</button></div></section>`;
   }
   function channelRail(list, title) {
     if (!list.length) return '';
@@ -3249,12 +3415,22 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const type = view === 'series' ? 'series' : view === 'filmes' ? 'movie' : '';
     const rows = [...(type ? curated(type) : highlights()), ...addonRows(type, 4)];
     const seen = new Set(); heroList = [];
+    const picks = ['rated','brazil','week','trending','netflix','nineties','new','prime'];
+    const day = Math.floor((Date.now()-10800000)/86400000);
+    for (const key of picks) {
+      const row = rows.find(r=>r.collection===key);
+      if (!row) continue;
+      const pool = row.items.filter(it=>it.background && it.description && !seen.has(it.key) && (key!=='rated' || it.votes>=100)).slice(0,8);
+      if (!pool.length) continue;
+      const it = pool[day%pool.length];
+      seen.add(it.key); heroList.push({...it,feature:row.title});
+    }
     for (const r of rows) for (const it of r.items) if (heroList.length < 8 && !seen.has(it.key)) { seen.add(it.key); heroList.push(it); }
     if (!heroList.length) return '';
     if (W.heroIndex >= heroList.length) W.heroIndex = 0;
     const it = heroList[W.heroIndex];
     return `<section class="ws-vh" id="ws-vh" data-key="${h(it.key)}"><div class="ws-vh-art"><img id="ws-vh-img" alt="" referrerpolicy="no-referrer"></div><div class="ws-vh-shade"></div>
-      <div class="ws-vh-copy"><p class="ws-vh-kick">${it.type === 'series' ? 'Série' : 'Filme'}${it.year ? ' · ' + h(it.year) : ''}${(it.genres || []).length ? ' · ' + h(it.genres.slice(0, 2).join(' · ')) : ''}</p><img id="ws-vh-logo" class="ws-vh-logo" alt="${h(it.title)}" hidden referrerpolicy="no-referrer"><h1 id="ws-vh-title">${h(it.title)}</h1><p class="ws-vh-syn" id="ws-vh-syn">${h(it.description || '')}</p>
+      <div class="ws-vh-copy">${it.feature ? `<div class="ws-feature">${scoreHTML(it)}<span>${h(it.feature)}</span></div>` : ''}<p class="ws-vh-kick">${it.type === 'series' ? 'Série' : 'Filme'}${it.year ? ' · ' + h(it.year) : ''}${(it.genres || []).length ? ' · ' + h(it.genres.slice(0, 2).join(' · ')) : ''}</p><img id="ws-vh-logo" class="ws-vh-logo" alt="${h(it.title)}" hidden referrerpolicy="no-referrer"><h1 id="ws-vh-title">${h(it.title)}</h1><p class="ws-vh-syn" id="ws-vh-syn">${h(it.description || '')}</p>
       <div class="ws-vh-actions"><button class="ws-btn ws-btn-primary" data-open="${it.kind}" data-key="${h(it.key)}">${ic('play')}<span>Assistir</span></button><button class="ws-btn ws-btn-glass" data-fav-item="${it.kind}" data-key="${h(it.key)}">${ic(isFavItem(it.kind, it.key) ? 'check' : 'plus')}<span>Minha lista</span></button></div></div>
       <div class="ws-vh-dots">${heroList.map((_, i) => `<button class="${i === W.heroIndex ? 'is-on' : ''}" data-hero="${i}" aria-label="Destaque ${i + 1}"></button>`).join('')}</div></section>`;
   }
@@ -3294,7 +3470,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     if (!row) return `${back}${vod.ready ? `<div class="ws-empty"><h2>Lista não encontrada</h2><p>Ela pode ter mudado. Volte e escolha outra.</p></div>` : loading()}`;
     const all = uniq(row.items), limit = W.gridLimit || 60;
     const cards = all.slice(0, limit).map((it, i) => posterCard(row, it, i >= limit - 60 ? i % 60 : -1)).join('');
-    return `${back}<div class="ws-page-head"><div><h1>${h(row.title)}</h1><p>${all.length} ${view === 'series' ? (all.length === 1 ? 'série' : 'séries') : (all.length === 1 ? 'filme' : 'filmes')}</p></div></div><div class="ws-grid">${cards}</div>${all.length > limit ? `<div class="ws-grid-more" id="ws-grid-more">${loading()}</div>` : ''}`;
+    return `${back}<div class="ws-page-head"><div><h1>${h(row.title)}</h1><p>${all.length} ${view === 'series' ? (all.length === 1 ? 'série' : 'séries') : (all.length === 1 ? 'filme' : 'filmes')}${row.service ? ' · Brasil · JustWatch' : ''}</p></div></div><div class="ws-grid">${cards}</div>${all.length > limit ? `<div class="ws-grid-more" id="ws-grid-more">${loading()}</div>` : ''}`;
   }
   let gridObs = null;
   function watchGrid() {
@@ -3305,12 +3481,44 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     gridObs = new IntersectionObserver((e) => { if (el.isConnected && e.some((x) => x.isIntersecting)) { gridObs.disconnect(); if (more) more.click(); else { W.gridLimit = (W.gridLimit || 60) + 60; paint(true); } } }, { rootMargin: '900px 0px' });
     gridObs.observe(el);
   }
+  function browseCatalog(view,rows) {
+    const services = rows.filter(r=>r.service);
+    if (!services.length) return '';
+    const links = services.map(r => {
+      const logo = tmdbImage(r.service.logo,'w92');
+      return `<a class="ws-platform" data-service="${h(r.collection)}" href="#${view}/ver/${slug(r.title)}">${logo ? '<img width="40" height="40" alt="" src="'+h(logo)+'">' : ''}<span>${h(r.title)}</span></a>`;
+    }).join('');
+    const options = rows.filter(r=>!r.service && !r.continuing).map(r=>'<option value="#'+view+'/ver/'+slug(r.title)+'">'+h(r.title)+'</option>').join('');
+    return `<section class="ws-discover" aria-label="Explorar o catálogo"><div class="ws-discover-head"><h2>Por streaming</h2><span>Brasil · <a href="https://www.justwatch.com/br" target="_blank" rel="noopener noreferrer">JustWatch</a></span><label>Explorar listas <span aria-hidden="true">⌄</span><select aria-label="Explorar listas"><option value="">Explorar listas</option>${options}</select></label></div><div class="ws-platforms">${links}</div></section>`;
+  }
+  root.addEventListener('change',e=>{
+    if (!e.target.matches('.ws-discover select') || !e.target.value) return;
+    location.hash = e.target.value; e.target.selectedIndex = 0;
+  });
+  function discoveryRows(rows) {
+    const shown = new Set();
+    return rows.filter(r=>!r.service).map(r=>{
+      const numbered = r.collection === 'trending';
+      const items = r.items;
+      let preview = items.slice(0,numbered ? 10 : 24);
+      if (!numbered && (r.ranked || r.tmdb) && r.collection !== 'week') {
+        const fresh = [], seen = [];
+        for (const item of items) {
+          (shown.has(item.key) ? seen : fresh).push(item);
+          if (fresh.length === 24) break;
+        }
+        preview = [...fresh,...seen].slice(0,24);
+      }
+      preview.slice(0,10).forEach(it=>shown.add(it.key));
+      return rowHTML({...r,preview,numbered});
+    }).join('');
+  }
   function pageVod(view) {
     if (W.arg && W.arg.startsWith('ver/')) return pageGrid(view, W.arg.slice(4));
     const rows = vodPageRows(view);
     const hero = vodHeroHTML(view);
     if (!rows.length && !hero) return `<div class="ws-page-head"><div><h1>${view === 'series' ? 'Séries' : 'Filmes'}</h1></div></div>${loading()}`;
-    return `${hero}<div class="ws-vrows">${rows.map(rowHTML).join('')}</div>${catalogCredit(view === 'series' ? 'series' : 'movie')}`;
+    return `${hero}${browseCatalog(view,rows)}<div class="ws-vrows">${discoveryRows(rows)}</div>${catalogCredit(view === 'series' ? 'series' : 'movie')}`;
   }
   function pageLista() {
     const rows = [], cont = continueItems();
@@ -3668,8 +3876,136 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   }, 30000);
 
   // ---------- página do título (detalhe) com destaque no topo ----------
+  const detailCache = new Map();
+  async function getDetails(type,id) {
+    const cloud = window.MinhaTvCloudConfig, key = type + ':' + id;
+    if (!cloud?.supabasePublishableKey || !/^(?:[1-9]\d{0,8}|tt\d{7,10})$/.test(id)) return null;
+    if (detailCache.has(key)) return detailCache.get(key);
+    const job = (async()=>{
+      const controller = new AbortController(), timer = setTimeout(()=>controller.abort(),6500);
+      try {
+        const r = await fetch(cloud.supabaseUrl+'/functions/v1/tmdb-catalog?type='+(type==='movie'?'movie':'tv')+'&id='+id,{
+          credentials:'omit',signal:controller.signal,headers:{apikey:cloud.supabasePublishableKey,Authorization:'Bearer '+cloud.supabasePublishableKey}
+        });
+        if (!r.ok) throw Error();
+        return await r.json();
+      } catch (_) { detailCache.delete(key); return null; }
+      finally { clearTimeout(timer); }
+    })();
+    if (detailCache.size >= 80) detailCache.delete(detailCache.keys().next().value);
+    detailCache.set(key,job);
+    return job;
+  }
+  function technicalSheet(t,type) {
+    const formatCodes = (list,kind) => {
+      try {
+        const fmt = new Intl.DisplayNames(['pt-BR'],{type:kind});
+        return (list||[]).map(c=>fmt.of(c)).join(', ');
+      } catch (_) { return (list||[]).join(', '); }
+    };
+    const usd = n => n>0 ? new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n) : '';
+    const status = {Released:'Lançado',Ended:'Encerrada',Canceled:'Cancelada','Returning Series':'Em exibição','In Production':'Em produção',Planned:'Planejada',Pilot:'Piloto'};
+    const rows = [['Título original',t.original],['Estreia',t.released?.split('-').reverse().join('/')],['Situação',status[t.status]],
+      ['Gêneros',t.genres],['País de produção',formatCodes(t.countries,'region')],['Idiomas',formatCodes(t.languages,'language')],
+      ['Roteiro',t.writers],['Trilha sonora',t.music],['Produção',t.studios],['Emissoras',t.networks],
+      ['Episódios',t.episodes],['Coleção',t.collection],['Orçamento',usd(t.budget)],['Bilheteria',usd(t.revenue)],
+      ['Votos no TMDB',t.votes?.toLocaleString('pt-BR')]];
+    const sheet = rows.filter(([,v])=>Array.isArray(v)?v.length:v).map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+h(Array.isArray(v)?v.join(', '):v)+'</dd></div>').join('');
+    const link = 'https://www.themoviedb.org/'+(type==='series'?'tv':'movie')+'/'+Number(t.id);
+    return '<details><summary>Ficha técnica</summary><dl>'+sheet+'</dl><a href="'+link+'" target="_blank" rel="noopener noreferrer">Abrir no TMDB ↗</a></details>';
+  }
+  function castAndImages(t,type) {
+    const box = document.createElement('div'); box.className='ws-film-panel';
+    function strip(label,content,key) {
+      if (!content) return;
+      const area = document.createElement('section'); area.className='ws-strip '+key;
+      area.innerHTML='<div><h3>'+label+'</h3><button type="button" aria-label="Voltar em '+label+'">'+ic('left')+'</button><button type="button" aria-label="Avançar em '+label+'">'+ic('right')+'</button></div><div class="ws-shelf">'+content+'</div>';
+      const rail = area.lastElementChild, [prev,next] = area.querySelectorAll('button');
+      const update = ()=>{prev.disabled=rail.scrollLeft<2;next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2;};
+      prev.onclick=()=>rail.scrollBy({left:-rail.clientWidth*.8,behavior:'smooth'});
+      next.onclick=()=>rail.scrollBy({left:rail.clientWidth*.8,behavior:'smooth'});
+      rail.addEventListener('scroll',update,{passive:true});
+      if (typeof ResizeObserver==='function') new ResizeObserver(update).observe(rail);
+      box.append(area); requestAnimationFrame(update);
+    }
+    const actors = (t.people||[]).filter(p=>p.name && Number.isSafeInteger(p.id)).map(p=>{
+      const img = tmdbImage(p.photo,'w185');
+      const initials = p.name.split(' ').filter(Boolean).slice(0,2).map(s=>s[0]).join('');
+      return '<a href="https://www.themoviedb.org/person/'+p.id+'" target="_blank" rel="noopener noreferrer" title="Ver '+h(p.name)+' no TMDB"><span>'+h(initials)+(img?'<img alt="" src="'+h(img)+'" loading="lazy">':'')+'</span><strong>'+h(p.name)+'</strong><small>'+h(p.role||'')+'</small></a>';
+    }).join('');
+    strip('Elenco',actors,'ws-cast');
+    const info = document.createElement('div'); info.className='ws-info-folds';
+    info.innerHTML = technicalSheet(t,type);
+    if (t.platforms?.length) {
+      const options = t.platforms.map(p=>'<span><img loading="lazy" alt="" src="'+h(tmdbImage(p.logo,'w92'))+'">'+h(p.name)+'</span>').join('');
+      info.insertAdjacentHTML('beforeend','<details><summary>Onde assistir no Brasil</summary><div class="ws-offers">'+options+'</div><a href="https://www.justwatch.com/br" rel="noopener noreferrer" target="_blank">Disponibilidade por JustWatch ↗</a></details>');
+    }
+    const shots = (t.gallery||[]).map(file=>tmdbImage(file,'w780')).filter(Boolean);
+    if (shots.length) {
+      const gallery = document.createElement('details');
+      gallery.innerHTML='<summary>Galeria de imagens</summary><div class="ws-stills">'+shots.map((url,i)=>'<a href="'+h(url.replace('/w780/','/original/'))+'" target="_blank" rel="noopener noreferrer"><img src="'+h(url)+'" alt="Cena '+(i+1)+' em tamanho original" loading="lazy"></a>').join('')+'</div>';
+      info.append(gallery);
+    }
+    box.append(info);
+    box.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove();},true);
+    return box;
+  }
+  async function fillDetails(hero,it) {
+    const catalog = catalogFor(it.type);
+    const addon = it.kind === 'addon', raw = addon ? addons.registered.get(it.key) : vod.registered.get(it.key);
+    const external = String(raw?.id || '');
+    const id = addon ? (/^tt\d{7,10}$/.test(external) ? external : external.match(/^tmdb:(\d+)$/)?.[1]) : catalog?.byKey.get(it.key)?.tmdb || raw?.tmdb;
+    if (!id || !raw) return;
+    const t = await getDetails(it.type,id);
+    if (!t || !hero.isConnected || !Number.isSafeInteger(Number(t.id))) return;
+    if (addon ? (external.startsWith('tt') ? t.imdb!==external : String(t.id)!==id) : (!sameTitle(raw,t) || String(t.id)!==String(id))) return;
+    const logo = t.logos?.find(p=>p.lang==='pt') || t.logos?.[0];
+    const logoUrl = tmdbImage(logo?.file,'w500');
+    if (logoUrl) {
+      const img = hero.querySelector('.ws-dh-logo');
+      img.onload=()=>{img.hidden=false;hero.querySelector('.ws-dh-title').hidden=logo.lang==='pt' || titleName(t.original)===titleName(it.title);};
+      img.onerror=()=>{img.hidden=true;hero.querySelector('.ws-dh-title').hidden=false;};
+      img.src=logoUrl;hero.dataset.logo='tmdb';
+    }
+    const syn = hero.querySelector('.ws-dh-syn'), art = tmdbImage(t.backdrop,'w1280');
+    if (t.overview) syn.textContent = t.overview;
+    if (art) { const im = hero.querySelector('.ws-dh-bg'); im.onload=()=>im.classList.add('is-on'); im.src=art; hero.dataset.art='tmdb'; }
+    const extra = document.createElement('div'); extra.className='ws-film-info';
+    const duration = t.runtime ? [Math.floor(t.runtime/60) ? Math.floor(t.runtime/60)+'h' : '', t.runtime%60 ? (t.runtime%60)+'min' : ''].filter(Boolean).join(' ') :
+      t.seasons ? t.seasons + (t.seasons===1 ? ' temporada' : ' temporadas') : '';
+    const trailer = /^[a-zA-Z0-9_-]{11}$/.test(t.trailer||'') ? '<a class="ws-trailer" href="https://www.youtube.com/watch?v='+t.trailer+'" target="_blank" rel="noopener noreferrer">'+ic('play')+' Trailer oficial</a>' : '';
+    const names = (title,people)=>people?.length ? '<p><b>'+title+'</b> '+h(people.join(', '))+'</p>' : '';
+    const rating = t.certification ? '<span class="ws-age" title="Classificação indicativa no Brasil">'+h(t.certification)+'</span>' : '';
+    extra.innerHTML='<div class="ws-facts">'+scoreHTML(t)+rating+h(duration)+trailer+'</div>'+names(it.type==='movie'?'Direção':'Criação',t.creators);
+    const panel = castAndImages(t,it.type);
+    const similar = [];
+    for (const rel of t.related || []) {
+      const match = catalog?.index.get(rel.id)?.find(i=>sameTitle(i,rel));
+      if (match && match.key!==it.key && !similar.some(i=>i.key===match.key)) similar.push(match);
+      if (similar.length===5) break;
+    }
+    if (similar.length) {
+      const section = document.createElement('details');
+      section.innerHTML='<summary>Você também pode gostar</summary><div class="ws-related"></div>';
+      for (const raw of similar) {
+        const i = vodItem(raw), button = document.createElement('button'); button.type='button';
+        button.innerHTML=(i.poster ? '<img loading="lazy" src="'+h(i.poster)+'" alt="">' : '')+'<span>'+h(i.title)+'</span>';
+        button.onclick=e=>{e.stopPropagation();openVod(i.key);};
+        section.lastElementChild.append(button);
+      }
+      panel.querySelector('.ws-info-folds').prepend(section);
+    }
+    syn.after(extra);
+    const scene=document.createElement('div'); scene.className='ws-scene';
+    while(hero.firstChild) scene.append(hero.firstChild);
+    hero.append(scene,panel);
+  }
   function detailItem(dialog) {
-    if (dialog.id === 'vod-dialog' && vod.selected) return vodItem(vod.selected, vod.progress[vod.selected.key]);
+    if (dialog.id === 'vod-dialog' && vod.selected) {
+      const it = vodItem(vod.selected, vod.progress[vod.selected.key]);
+      const rich = matched.get(it.type)?.byKey.get(it.key);
+      return rich ? {...rich,progress:it.progress} : it;
+    }
     if (dialog.id === 'addon-dialog' && addons.selected) return addonItem(addons.selected, addons.progress[addons.selected.key]);
     return null;
   }
@@ -3735,10 +4071,11 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       const meta = [it.type === 'series' ? 'Série' : 'Filme', it.year, ...(it.genres || []).slice(0, 2)].filter(Boolean);
       hero.innerHTML = `<img class="ws-dh-bg" alt="" referrerpolicy="no-referrer"><div class="ws-dh-shade"></div><button class="ws-dh-x" data-dh="close" aria-label="Fechar">${ic('close')}</button><div class="ws-dh-copy"><p class="ws-vh-kick">${meta.map(h).join(' · ')}</p><img class="ws-dh-logo" alt="" hidden referrerpolicy="no-referrer"><h2 class="ws-dh-title">${h(it.title)}</h2><div class="ws-vh-actions"><button class="ws-btn ws-btn-primary" data-dh="play">${ic('play')}<span>${h(label)}</span></button><button class="ws-btn ws-btn-glass" data-dh="fav" aria-pressed="${saved}">${ic(saved ? 'check' : 'plus')}<span>Minha lista</span></button>${it.type === 'series' ? `<button class="ws-btn ws-btn-glass" data-dh="more">Episódios</button>` : `<button class="ws-btn ws-btn-glass" data-dh="more">Fontes</button>`}</div><p class="ws-dh-status" hidden></p><p class="ws-dh-syn">${h(it.description || '')}</p></div>`;
       dialog.prepend(hero);
+      fillDetails(hero,it).catch(()=>{});
       findArt(it).then((art) => {
         if (!hero.isConnected) return; const bg = bigImg(art.background || it.background || it.image);
-        if (bg) { const im = hero.querySelector('.ws-dh-bg'); im.onload = () => im.classList.add('is-on'); im.src = bg; }
-        if (art.logo) { const lg = hero.querySelector('.ws-dh-logo'); lg.onload = () => { if (lg.naturalWidth > 20) { lg.hidden = false; hero.querySelector('.ws-dh-title').hidden = true; } }; lg.src = art.logo; }
+        if (bg && !hero.dataset.art) { const im = hero.querySelector('.ws-dh-bg'); im.onload = () => im.classList.add('is-on'); im.src = bg; }
+        if (art.logo && !hero.dataset.logo) { const lg = hero.querySelector('.ws-dh-logo'); lg.onload = () => { if (lg.naturalWidth > 20) { lg.hidden = false; hero.querySelector('.ws-dh-title').hidden = true; } }; lg.src = art.logo; }
         if (art.description && !hero.querySelector('.ws-dh-syn').textContent) hero.querySelector('.ws-dh-syn').textContent = art.description;
       });
     } else {
