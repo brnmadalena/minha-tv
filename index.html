@@ -108,15 +108,15 @@ html.ws-starting{overflow:hidden}
 html.ws-starting #ws,html.ws-starting .shell{visibility:hidden;pointer-events:none}
 html.ws-starting .ws-enter{animation:none}
 html.ws-starting .ws-vh-art img{transition:none}
-#ws-boot .ws-boot-continue{background:#182333;color:#d5e7ff;border:1px solid #345076;border-radius:22px;font:500 14px Inter,system-ui,sans-serif;padding:0 18px;min-height:44px;cursor:pointer}
+:is(#ws-boot,.ws-detail-boot) .ws-boot-continue{background:#182333;color:#d5e7ff;border:1px solid #345076;border-radius:22px;font:500 14px Inter,system-ui,sans-serif;padding:0 18px;min-height:44px;cursor:pointer}
 html.ws-starting #ws-boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0d12;color:white}
-#ws-boot svg{width:76px;height:76px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;color:#398bff;animation:ws-boot-glow 1.6s ease-in-out infinite alternate}
-#ws-boot strong{font:700 28px/1.1 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-1px}
-#ws-boot span{width:116px;height:3px;margin-top:10px;border-radius:4px;background:#233148;overflow:hidden}
-#ws-boot span::before{content:"";display:block;height:100%;width:50%;border-radius:inherit;background:linear-gradient(90deg,#267bfa,#9ecbff);animation:ws-boot-slide 1.2s ease-in-out infinite alternate}
+:is(#ws-boot,.ws-detail-boot) svg{width:76px;height:76px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;color:#398bff;animation:ws-boot-glow 1.6s ease-in-out infinite alternate}
+:is(#ws-boot,.ws-detail-boot) strong{font:700 28px/1.1 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-1px}
+:is(#ws-boot,.ws-detail-boot) span{width:116px;height:3px;margin-top:10px;border-radius:4px;background:#233148;overflow:hidden}
+:is(#ws-boot,.ws-detail-boot) span::before{content:"";display:block;height:100%;width:50%;border-radius:inherit;background:linear-gradient(90deg,#267bfa,#9ecbff);animation:ws-boot-slide 1.2s ease-in-out infinite alternate}
 @keyframes ws-boot-glow{from{filter:drop-shadow(0 0 4px #247cff30)}to{filter:drop-shadow(0 0 15px #247cff99);transform:scale(1.06)}}
 @keyframes ws-boot-slide{to{transform:translateX(100%)}}
-@media(prefers-reduced-motion:reduce){#ws-boot svg,#ws-boot span::before{animation:none}#ws-boot span::before{width:100%}}
+@media(prefers-reduced-motion:reduce){:is(#ws-boot,.ws-detail-boot) svg,:is(#ws-boot,.ws-detail-boot) span::before{animation:none}:is(#ws-boot,.ws-detail-boot) span::before{width:100%}}
 html.ws-on{--bg:#0b0d12;--surface:#12151c;--raised:#1a1f29;--text:#e8ecf3;--muted:#9aa4b4;--line:#262c38;--accent:#2f7cf6;--selected:#1d2a44;--signal:#e5383b;--glass:rgba(11,13,18,.9);--shadow:0 12px 40px rgba(0,0,0,.35);--sidebar:0px;
   --ws-bg:#0b0d12;--ws-card:#12151c;--ws-card2:#181c25;--ws-line:#232937;--ws-ink:#e8ecf3;--ws-soft:#9aa4b4;--ws-acc:#2f7cf6;--ws-acc2:#8fb6ff;--ws-live:#e5383b;
   --ws-spring:cubic-bezier(.34,1.56,.64,1);--ws-out:cubic-bezier(.23,1,.32,1);color-scheme:dark;background:var(--ws-bg)}
@@ -1082,6 +1082,86 @@ html.ws-on dialog.ws-detail:not(.web-vod-mode){margin:auto;inset:0;max-height:ca
  .ws-info-folds dl{grid-template-columns:1fr}.ws-stills{grid-template-columns:repeat(2,minmax(0,1fr))}
  .ws-scene .ws-dh-shade{background:linear-gradient(0deg,#10131a 0%,#10131ad9 48%,#10131a33 100%)}
  .ws-scene .ws-dh-copy{padding-top:100px}.ws-info-folds .ws-related button{flex-basis:92px}
+}
+
+/* A janela tem sua própria tela de espera. O X continua acessível. */
+html.ws-on dialog.ws-detail.ws-wait:not(.web-vod-mode){
+  height:min(860px,100dvh - 32px);overflow:hidden;background:#0b0d12
+}
+html.ws-on dialog.ws-wait:not(.web-vod-mode)>:not(.ws-close-pin){
+  visibility:hidden;pointer-events:none
+}
+html.ws-on dialog.ws-detail>.ws-close-pin{padding:0}
+.ws-close-pin .ws-detail-boot{
+  position:absolute;inset:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;height:min(858px,100dvh - 34px);color:white;pointer-events:auto;
+  background:radial-gradient(ellipse at center,#111c30,#0b0d12 65%)
+}
+.ws-close-pin .ws-dh-x{z-index:2}
+@media(max-height:360px){.ws-close-pin .ws-detail-boot{gap:6px}.ws-close-pin .ws-detail-boot svg{height:44px}}
+
+/* Seletores do catálogo, agenda, temporadas e episódios. */
+html.ws-on select.ws-native,html.ws-on .select-wrap:has(>.ws-choice)::after{display:none}
+html.ws-on .select-wrap>.ws-choice,#ws .ws-discover-head .ws-choice{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:42px;
+  padding:0 14px;border:1px solid #ffffff24;border-radius:13px;background:linear-gradient(#202734,#171c26);
+  font:600 14px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.015em;color:#eff4ff;cursor:pointer;
+}
+html.ws-on .select-wrap>.ws-choice{width:100%;max-width:100%;min-height:44px}
+.select-wrap>.ws-choice span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ws .ws-discover-head .ws-choice{grid-area:1/2/3/3;margin-left:auto;border-radius:24px}
+#ws .ws-discover-head .ws-choice>.ws-i:first-child{color:#91c2ff;width:17px}
+html.ws-on .ws-choice .ws-i:last-of-type{width:15px;height:15px;color:#b7c7df;transform:rotate(90deg)}
+html.ws-on .ws-choice[aria-expanded=true] .ws-i:last-of-type{transform:rotate(-90deg)}
+html.ws-on :is(#ws,.select-wrap,.ws-discover-head) button.ws-choice:is(:hover,[aria-expanded=true]){
+  background:#1b304e;border-color:#528bda;color:#eaf4ff
+}
+html.ws-on .ws-choice:focus-visible{outline:2px solid #87bcff;outline-offset:3px}
+html.ws-on .ws-choice:disabled{opacity:.58;cursor:default}
+html.ws-on .ws-picker,html.ws-on .ws-src-menu,#ws .ws-cat-menu{
+  background:linear-gradient(140deg,#202a39f7,#111620fa 72%);color:#edf3ff;
+  border:1px solid #ffffff24;border-radius:18px;box-shadow:0 18px 54px #0009,inset 0 1px 0 #ffffff0b;
+  -webkit-backdrop-filter:none;backdrop-filter:none
+}
+html.ws-on div.ws-picker,html.ws-on dialog.ws-detail>div.ws-picker{
+  display:flex;flex-direction:column;position:fixed;inset:auto;z-index:4000;box-sizing:border-box;
+  width:min(312px,100vw - 24px);margin:0;padding:0;overflow:hidden;outline:none;
+  font:500 14px/1.35 Inter,system-ui,sans-serif;letter-spacing:-.01em;text-align:left;transform-origin:85% 0
+}
+html.ws-on div.ws-picker.is-above{transform-origin:85% 100%}
+.ws-picker-head,.ws-picker-group,html.ws-on .ws-src-menu>p{
+  font-size:11px;font-weight:700;letter-spacing:.085em;text-transform:uppercase;color:#adbfda
+}
+.ws-picker-head{display:flex;align-items:center;gap:9px;padding:13px 18px 12px;flex:none;border-bottom:1px solid #ffffff12}
+.ws-picker-head .ws-i{color:#86bcff;width:17px;height:17px}
+.ws-picker small{margin-left:auto;border-radius:7px;padding:2px 7px;background:#ffffff10;font-size:12px;color:#cad7ec;letter-spacing:0;font-variant-numeric:tabular-nums}
+.ws-picker-list,.ws-src-list,.ws-cat-menu{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#53627b transparent}
+.ws-picker-list{position:relative;min-height:0;overflow-y:auto;padding:6px;touch-action:pan-y}
+.ws-picker-group{border-top:1px solid #ffffff12;margin:6px 10px 0;padding:14px 2px 5px}
+.ws-picker [role=option]{box-sizing:border-box;display:flex;align-items:center;gap:9px;min-height:40px;padding:9px 12px;cursor:pointer;border-radius:11px;overflow-wrap:anywhere}
+.ws-picker [role=option] .ws-i{margin-left:auto;width:15px;height:15px;color:#8698b1}
+.ws-picker [role=option] small+.ws-i{margin-left:0}
+.ws-picker [aria-disabled=true]{opacity:.5;cursor:default}
+.ws-picker [aria-selected=true],html.ws-on .ws-src-opt.is-on,#ws .ws-cat-menu button[aria-pressed=true]{color:#c3e0ff;background:#23426e;font-weight:650}
+.ws-picker [aria-selected=true] .ws-i{color:#9eceff;stroke-width:3}
+.ws-picker [role=option].is-active{outline:2px solid #85baff;outline-offset:-2px}
+@media(hover:hover){
+  .ws-picker [role=option]:not([aria-disabled=true]):hover,html.ws-on .ws-src-opt:hover,#ws .ws-cat-menu button:hover{background:#33445e;color:white}
+  .ws-picker [role=option]:hover .ws-i{color:#dceaff}
+}
+@media(max-width:600px),(pointer:coarse){
+  .ws-picker [role=option]{min-height:46px;font-size:15px}
+  #ws .ws-discover-head .ws-choice{min-height:44px;padding:0 12px;font-size:13px;gap:7px}
+}
+@media(max-width:365px){#ws .ws-discover-head .ws-choice>.ws-i:first-child{display:none}}
+@media(max-height:320px){.ws-picker-head{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes ws-unfold{from{opacity:0;transform:scale(.98)}}
+  html.ws-on .ws-picker,html.ws-on .ws-src-menu,#ws .ws-cat-menu{animation:ws-unfold .14s ease-out}
+  .ws-choice .ws-i:last-of-type{transition:transform .17s ease-out}
+}
+@media(prefers-reduced-transparency:reduce){
+  html.ws-on .ws-picker,html.ws-on .ws-src-menu,#ws .ws-cat-menu{background:#171e2a}
 }
 
 </style>
@@ -3295,6 +3375,170 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     return html || loading();
   }
   const loading = () => `<div class="ws-loading"><span></span><span></span><span></span></div>`;
+  // Os selects continuam sendo a fonte dos valores e dos eventos do catálogo.
+  // Só há um painel aberto, mesmo em fichas dentro de um <dialog> modal.
+  let openChoice = null;
+  function enhanceChoices(scope) {
+    if (openChoice && !openChoice.trigger.isConnected) openChoice.close(false);
+    for (const select of scope.querySelectorAll('select:not(.ws-native):not(#server):not([multiple])')) {
+      if (select.size > 1) continue;
+      const label = select.closest('label');
+      const discover = !!select.closest('.ws-discover-head');
+      const title = select.getAttribute('aria-label') || select.labels?.[0]?.textContent.trim() || 'Escolher';
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.id = (select.id || 'ws-discover') + '-trigger';
+      trigger.setAttribute('aria-haspopup','listbox');
+      trigger.setAttribute('aria-expanded','false');
+      if (label) {
+        trigger.className = label.className;
+        select.remove();
+        if (discover) trigger.innerHTML = ic('tiles') + '<span>Explorar listas</span>' + ic('right');
+        else trigger.append(...label.childNodes);
+        label.replaceWith(trigger,select);
+      } else {
+        for (const linked of Array.from(select.labels || [])) linked.htmlFor = trigger.id;
+        trigger.innerHTML = '<span></span>' + ic('right');
+        select.before(trigger);
+      }
+      trigger.classList.add('ws-choice');
+      select.classList.add('ws-native');
+      const sync = () => {
+        const value = select.selectedOptions[0]?.label || '';
+        if (!label) trigger.querySelector('span').textContent = value || title;
+        trigger.disabled = select.disabled || !select.options.length;
+        trigger.setAttribute('aria-label', discover || !value ? title : title + ' · ' + value);
+      };
+      sync();
+      select.addEventListener('change',sync);
+      if (!label) new MutationObserver(sync).observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','selected']});
+      trigger.addEventListener('click', () => {
+        if (openChoice?.trigger === trigger) openChoice.close();
+        else showChoices(trigger,select,title,discover);
+      });
+      trigger.addEventListener('keydown', e => {
+        if (!['ArrowDown','ArrowUp','Home','End'].includes(e.key)) return;
+        e.preventDefault();
+        showChoices(trigger,select,title,discover,e.key);
+      });
+    }
+  }
+  function showChoices(trigger,select,title,discover,key) {
+    openChoice?.close(false);
+    const items = Array.from(select.options).filter(o => !o.hidden && !(discover && !o.value));
+    const enabled = items.filter(o => !o.disabled);
+    if (!enabled.length) return;
+    const panel = document.createElement('div');
+    panel.className = 'ws-picker';
+    panel.id = 'ws-picker';
+    panel.tabIndex = -1;
+    panel.setAttribute('role','listbox');
+    panel.setAttribute('aria-label',title);
+    const symbol = discover ? 'tiles' : select.dataset.agenda === 'comp' ? 'trophy' : select.dataset.agenda ? 'pulse' : 'series';
+    panel.innerHTML = '<div class="ws-picker-head" aria-hidden="true">'+ic(symbol)+h(title)+'<small>'+items.length+'</small></div><div class="ws-picker-list"></div>';
+    const list = panel.lastElementChild;
+    const rows = new Map();
+    let genres = false;
+    for (const option of items) {
+      if (!genres && option.hasAttribute('data-genre')) {
+        genres = true;
+        list.insertAdjacentHTML('beforeend','<div class="ws-picker-group" aria-hidden="true">Gêneros</div>');
+      }
+      const row = document.createElement('div');
+      row.setAttribute('role','option');
+      row.id = 'ws-item-' + option.index;
+      row.setAttribute('aria-selected',String(option.selected));
+      if (option.disabled) row.setAttribute('aria-disabled','true');
+      const count = select.dataset.agenda && option.label.match(/ \((\d+)\)$/);
+      row.innerHTML = '<span>'+h(count ? option.label.slice(0,count.index) : option.label)+'</span>' +
+        (count ? '<small>'+count[1]+'</small>' : '') + (discover ? ic('right') : option.selected ? ic('check') : '');
+      if (!option.disabled) row.addEventListener('click', () => choose(option));
+      list.append(row);
+      rows.set(option,row);
+    }
+    const modal = trigger.closest('dialog');
+    if (panel.showPopover) panel.setAttribute('popover','manual');
+    (modal || document.body).append(panel);
+    panel.showPopover?.();
+    trigger.setAttribute('aria-expanded','true');
+    trigger.setAttribute('aria-controls',panel.id);
+    const events = new AbortController();
+    const {signal} = events;
+    let active, query = '', lastKey = 0, frame;
+    function close(restore = true) {
+      events.abort();
+      cancelAnimationFrame(frame);
+      panel.remove();
+      trigger.setAttribute('aria-expanded','false');
+      trigger.removeAttribute('aria-controls');
+      openChoice = null;
+      if (restore && trigger.isConnected) trigger.focus({preventScroll:true});
+    }
+    function choose(option) {
+      close();
+      if (!select.isConnected || option.disabled || option.selected || !select.contains(option)) return;
+      select.selectedIndex = option.index;
+      select.dispatchEvent(new Event('input',{bubbles:true}));
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    function position() {
+      const rect = trigger.getBoundingClientRect();
+      const w = R.clientWidth, vh = window.innerHeight;
+      if (!rect.width || rect.bottom <= 0 || rect.top >= vh) return close(false);
+      const below = vh - rect.bottom - 20, above = rect.top - 20;
+      const up = below < Math.min(424,list.scrollHeight + 60) && above > below;
+      panel.classList.toggle('is-above',up);
+      panel.style.maxHeight = Math.min(424,up ? above : below) + 'px';
+      panel.style.left = Math.max(12,Math.min(w - panel.offsetWidth - 12,rect.right - panel.offsetWidth)) + 'px';
+      panel.style.top = (up ? rect.top - panel.offsetHeight - 8 : rect.bottom + 8) + 'px';
+    }
+    function follow(e) {
+      if (e.target !== window && panel.contains(e.target)) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(position);
+    }
+    function highlight(index, keyboard) {
+      rows.get(active)?.classList.remove('is-active');
+      active = enabled[Math.max(0,Math.min(enabled.length-1,index))];
+      const row = rows.get(active);
+      panel.setAttribute('aria-activedescendant',row.id);
+      row.classList.toggle('is-active',keyboard);
+      if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
+      else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight)
+        list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
+    }
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.isComposing) return;
+      if (e.key === 'Tab') return close();
+      const index = enabled.indexOf(active);
+      const move = {ArrowUp:index-1,ArrowDown:index+1,Home:0,End:enabled.length-1,PageDown:index+7,PageUp:index-7};
+      e.stopPropagation();
+      e.preventDefault();
+      if (e.key === 'Escape') close();
+      else if (e.key === 'Enter' || e.key === ' ') choose(active);
+      else if (e.key in move) highlight(move[e.key],true);
+      else if (e.key.length === 1) {
+        const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+        query = (e.timeStamp - lastKey < 750 ? query : '') + fold(e.key);
+        lastKey = e.timeStamp;
+        const i = enabled.findIndex(o => fold(o.label).startsWith(query));
+        if (i >= 0) highlight(i,true);
+      }
+    }
+    openChoice = {trigger,close};
+    const outside = e => { if (!panel.contains(e.target) && !trigger.contains(e.target)) close(false); };
+    document.addEventListener('pointerdown',outside,{capture:true,signal});
+    document.addEventListener('focusin',outside,{capture:true,signal});
+    window.addEventListener('keydown',onKey,{capture:true,signal});
+    window.addEventListener('resize',follow,{signal});
+    document.addEventListener('scroll',follow,{capture:true,passive:true,signal});
+    window.addEventListener('hashchange',()=>close(false),{signal});
+    modal?.addEventListener('close',()=>close(false),{signal});
+    position();
+    panel.focus({preventScroll:true});
+    highlight(key === 'End' || (discover && key === 'ArrowUp') ? enabled.length-1 :
+      key === 'Home' ? 0 : enabled.indexOf(select.selectedOptions[0]), !!key || trigger.matches(':focus-visible'));
+  }
   function agendaChoice(id, icon, label, options, current) {
     const active = options.find(([value]) => value === current) || options[0];
     const selected = active !== options[0];
@@ -3658,7 +3902,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       const logo = tmdbImage(r.service.logo,'w92');
       return `<a class="ws-platform" data-service="${h(r.collection)}" href="#${view}/ver/${slug(r.title)}">${logo ? '<img width="40" height="40" alt="" src="'+h(logo)+'">' : ''}<span>${h(r.title)}</span></a>`;
     }).join('');
-    const options = rows.filter(r=>!r.service && !r.continuing).map(r=>'<option value="#'+view+'/ver/'+slug(r.title)+'">'+h(r.title)+'</option>').join('');
+    const options = rows.filter(r=>!r.service && !r.continuing).map(r=>'<option '+(r.ranked?'data-genre ':'')+'value="#'+view+'/ver/'+slug(r.title)+'">'+h(r.title)+'</option>').join('');
     return `<section class="ws-discover" aria-label="Explorar o catálogo"><div class="ws-discover-head"><h2>Por streaming</h2><span>Brasil · <a href="https://www.justwatch.com/br" target="_blank" rel="noopener noreferrer">JustWatch</a></span><label>Explorar listas <span aria-hidden="true">⌄</span><select aria-label="Explorar listas"><option value="">Explorar listas</option>${options}</select></label></div><div class="ws-platforms">${links}</div></section>`;
   }
   root.addEventListener('change',e=>{
@@ -3821,6 +4065,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       if (first) fresh.classList.add('ws-enter');
     }
     W.blocks = blocks;
+    enhanceChoices(m);
     const strip = m.querySelector('.ws-cat-strip');
     if (strip && catScroll) strip.scrollLeft = catScroll;
     if (W.view === 'jogo') syncMini();
@@ -4086,7 +4331,10 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   let boardSig = '';
   render = function () {
     // Apenas a conta ainda usa o conteúdo da interface antiga.
-    if (state.view==='conta' || state.view==='addons') baseRender();
+    if (state.view==='conta' || state.view==='addons') {
+      baseRender();
+      enhanceChoices(document.querySelector('.shell'));
+    }
     ensureBoards(); scheduleRefresh();
   };
   function ensureBoards() { const sig = todayLeagues().map((l) => l.join('/')).join(','); if (sig !== boardSig) { boardSig = sig; loadBoards(ymd(new Date())); } }
@@ -4286,6 +4534,70 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     }
   }
   let pendingPlay = null;
+  // Reutiliza a marca da abertura dentro da ficha, sem cobrir o botão de fechar.
+  const detailBoot = document.getElementById('ws-boot').cloneNode(true);
+  detailBoot.removeAttribute('id');
+  detailBoot.className='ws-detail-boot';
+  const loadingDetails = new WeakMap();
+  function loadInDialog(dialog,hero,pin,ready) {
+    loadingDetails.get(dialog)?.();
+    const loader = detailBoot.cloneNode(true);
+    pin.append(loader);
+    dialog.classList.add('ws-wait');
+    hero.setAttribute('aria-busy','true');
+    const close = pin.querySelector('.ws-dh-x');
+    close.focus({preventScroll:true});
+    const slow = setTimeout(()=>{
+      const skip = document.createElement('button');
+      skip.type='button';
+      skip.textContent='Abrir com o conteúdo disponível';
+      skip.className='ws-boot-continue';
+      skip.onclick=()=>finish(true);
+      loader.append(skip);
+    },8000);
+    function finish(show = false) {
+      if (loadingDetails.get(dialog)!==finish) return;
+      clearTimeout(slow);
+      loadingDetails.delete(dialog);
+      loader.remove();
+      hero.removeAttribute('aria-busy');
+      dialog.classList.remove('ws-wait');
+      if (show && dialog.open && hero.isConnected) {
+        dialog.scrollTop=0;
+        if (allowMotion()) hero.animate?.([{opacity:.68},{opacity:1}],{duration:125,easing:'ease-out'});
+        if (!dialog.contains(document.activeElement)) close.focus({preventScroll:true});
+      }
+    }
+    loadingDetails.set(dialog,finish);
+    async function prepare() {
+      await Promise.allSettled([ready,document.fonts?.ready]);
+      if (!hero.isConnected || !dialog.open) return;
+      // A galeria recolhida só é baixada ao expandir. As fotos do elenco
+      // ficam prontas antes de o usuário começar a mover a fileira.
+      const images = [...hero.querySelectorAll('.ws-scene img[src], .ws-cast img[src]')];
+      await Promise.allSettled(images.map(async img=>{
+        img.loading='eager';
+        if (img.decode) await img.decode();
+        else if (!img.complete) await new Promise(resolve=>{
+          img.addEventListener('load',resolve,{once:true});
+          img.addEventListener('error',resolve,{once:true});
+        });
+      }));
+      await nextFrame();
+    }
+    Promise.allSettled([prepare(),dialog.wsSourcesReady]).then(()=>finish(true));
+  }
+  // Cada abertura tem sua própria promessa, inclusive quando um addon
+  // substitui o conteúdo do diálogo ao concluir a busca de metadados.
+  const openFilm = openVod, openExtension = openAddonContent;
+  openVod = key => (document.getElementById('vod-dialog').wsSourcesReady = openFilm(key));
+  openAddonContent = key => (document.getElementById('addon-dialog').wsSourcesReady = openExtension(key));
+  function showBackdrop(hero,url) {
+    const img = hero.querySelector('.ws-dh-bg');
+    if (!url || img.src===url) return;
+    img.onload=()=>img.classList.add('is-on');
+    img.src=url;
+  }
   function decorate(dialog) {
     if (!dialog.open) { if (pendingPlay?.dialog === dialog) pendingPlay = null; return; }
     const it = detailItem(dialog); if (!it) return;
@@ -4308,13 +4620,19 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       dialog.dataset.wsTitle=it.key;
       dialog.prepend(pin,hero);
       if (resetScroll) dialog.scrollTop=0;
-      fillDetails(hero,it).catch(()=>{});
-      findArt(it).then((art) => {
+      if (it.background) showBackdrop(hero,bigImg(it.background));
+      const details = fillDetails(hero,it).catch(()=>{});
+      // Use a imagem já conhecida e procure arte complementar apenas se faltar.
+      const artwork = (it.background && it.tmdb ? details : Promise.resolve()).then(()=>{
+        if (!hero.isConnected || (hero.dataset.art && hero.dataset.logo)) return {};
+        return findArt(it);
+      }).then((art) => {
         if (!hero.isConnected) return; const bg = bigImg(art.background || it.background || it.image);
-        if (bg && !hero.dataset.art) { const im = hero.querySelector('.ws-dh-bg'); im.onload = () => im.classList.add('is-on'); im.src = bg; }
+        if (bg && !hero.dataset.art) showBackdrop(hero,bg);
         if (art.logo && !hero.dataset.logo) { const lg = hero.querySelector('.ws-dh-logo'); lg.onload = () => { if (lg.naturalWidth > 20) { lg.hidden = false; hero.querySelector('.ws-dh-title').hidden = true; } }; lg.src = art.logo; }
         if (art.description && !hero.querySelector('.ws-dh-syn').textContent) hero.querySelector('.ws-dh-syn').textContent = art.description;
       });
+      loadInDialog(dialog,hero,pin,Promise.allSettled([details,artwork]));
     } else {
       const fav = hero.querySelector('[data-dh="fav"]');
       if (fav && fav.getAttribute('aria-pressed') !== String(saved)) { fav.setAttribute('aria-pressed', saved); fav.innerHTML = ic(saved ? 'check' : 'plus') + '<span>Minha lista</span>'; }
@@ -4512,7 +4830,10 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   document.addEventListener('keydown', () => { const r = document.querySelector('dialog[open] .web-vod-root'); if (r) r.dispatchEvent(new PointerEvent('pointermove', { bubbles: true })); }, true);
   ['vod-dialog', 'addon-dialog'].forEach((id) => {
     const dialog = document.getElementById(id); if (!dialog) return;
-    new MutationObserver(() => skinPlayer(dialog)).observe(dialog, { childList: true, subtree: true });
+    new MutationObserver(() => {
+      skinPlayer(dialog);
+      enhanceChoices(dialog);
+    }).observe(dialog, { childList: true, subtree: true });
     new MutationObserver(() => decorate(dialog)).observe(dialog, { childList: true, attributes: true, attributeFilter: ['open'] });
     new MutationObserver(() => { if (pendingPlay && pendingPlay.dialog === dialog) tryPlay(dialog, true); }).observe(dialog, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
     dialog.addEventListener('click', (e) => {
@@ -4533,7 +4854,16 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       if (!dialog.open || !dialog.dataset.waitSources || dialog.dataset.waitSources !== detailItem(dialog)?.key) return;
       moreSources(dialog);
     }).observe(dialog, {childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
-    dialog.addEventListener('close', () => { delete dialog.dataset.waitSources; delete dialog.dataset.wsTitle; pendingPlay = null; dialog.classList.remove('ws-detail'); const hero = dialog.querySelector('.ws-dh'); if (hero) hero.remove(); dialog.querySelector('.ws-close-pin')?.remove(); });
+    dialog.addEventListener('close', () => {
+      loadingDetails.get(dialog)?.();
+      delete dialog.wsSourcesReady;
+      delete dialog.dataset.waitSources;
+      delete dialog.dataset.wsTitle;
+      pendingPlay = null;
+      dialog.classList.remove('ws-detail');
+      dialog.querySelector('.ws-dh')?.remove();
+      dialog.querySelector('.ws-close-pin')?.remove();
+    });
   });
 
   // ---------- início ----------
