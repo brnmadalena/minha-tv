@@ -869,6 +869,14 @@ html.ws-on .vod-episode[aria-expanded=true]{background:#1b3559;border-color:#79b
 .ws-preplay .ws-source-row{margin:0}
 .ws-source-row .ws-source{min-width:0;height:auto;min-height:52px;padding:9px 12px;white-space:normal}
 .ws-source-row .ws-source small{min-width:0;white-space:normal;line-height:1.35}
+.ws-source-row .ws-resolution{display:inline-flex;align-items:center;justify-content:center;font:550 11px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.01em;padding:3px 7px;border-radius:7px;background:#ffffff08;color:#a9b6cc}
+.ws-source-row .ws-resolution.is-known{background:#428bff24;color:#accfff;box-shadow:inset 0 0 0 1px #669eff38}
+html.ws-on .web-vod-choices .ws-source-row [data-web-choice]{gap:8px;justify-content:space-between;flex-wrap:wrap;min-width:0}
+.web-vod-choices .ws-source-row small{order:-1;font:inherit;flex:1 1 84px}
+.ws-ep-options .ws-source-row .ws-source{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;padding:8px 12px}
+.ws-ep-options .ws-source-row .ws-source svg{display:none}
+.ws-ep-options .ws-source-row .ws-resolution{grid-column:2;grid-row:1/3}
+.ws-ep-options .ws-source-row .ws-source small{grid-column:1;text-align:left;margin:0}
 html.ws-on .ws-source-row button.ws-vlc{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:46px;width:auto;padding:6px 10px;margin:0;border:1px solid #ffffff20;border-radius:12px;background:#ffffff09;color:#f5f7fc;font-size:13px;font-weight:650}
 html.ws-on .ws-source-row button.ws-vlc::after{content:none}
 html.ws-on .ws-source-row button.ws-vlc:is(:hover,:focus-visible){background:#ff932322;border-color:#ffa04c;transform:none}
@@ -877,6 +885,15 @@ html.ws-on .ws-source-row button.ws-vlc:is(:hover,:focus-visible){background:#ff
   html.ws-on .ws-source-row button.ws-vlc{padding:6px;gap:1px;flex-direction:column;font-size:11px}
   .ws-source-row .ws-source{flex-wrap:wrap;gap:4px 8px}
   .ws-source-row .ws-source svg{display:none}
+  .ws-preplay .ws-source-row .ws-source{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:8px;font-size:14px}
+  .ws-preplay .ws-source-row .ws-resolution{grid-column:2;grid-row:1/3}
+  .ws-preplay .ws-source-row .ws-source small{grid-column:1;text-align:left;margin:0}
+  .ws-source-row .ws-resolution{font-size:10px;padding:3px 5px}
+}
+@media(max-width:359px){
+  .ws-preplay{padding-inline:8px}
+  .ws-preplay .ws-source-row{gap:5px}
+  .ws-preplay .ws-source-row .ws-source{padding-inline:6px;font-size:13px}
 }
 .ws-ep-options .ws-source small{margin-left:auto;text-align:right;color:#b6c4db}
 .ws-ep-options .ws-source svg{color:#8abaff;width:18px;height:18px}
@@ -2485,45 +2502,142 @@ const WebVodSources = (() => {
     return order[order.indexOf(index)+1];
   }
 
-  let pending;
-  function cancel() { pending?.(); }
+  // Só em memória. A numeração se repete entre versões, episódios e filmes.
+  const sizes = new Map();
+  function measure(url,video) {
+    const w=video?.videoWidth, h=video?.videoHeight;
+    if (!w || !h) return '';
+    const text=w+' × '+h;
+    sizes.set(url,{text,checked:Date.now()});
+    if (sizes.size>200) sizes.delete(sizes.keys().next().value);
+    return text;
+  }
+  function resolution(button,text,checking=false) {
+    const badge=button.querySelector('.ws-resolution');
+    if (!badge) return;
+    badge.textContent=text || (checking?'Consultando…':'Não informada');
+    badge.classList.toggle('is-known',!!text);
+    badge.title=text?'Resolução em pixels':checking?'Consultando resolução':'Não foi possível ler a resolução desta fonte';
+  }
+  // O clique e a consulta automática compartilham a mesma leitura de metadados.
+  const reads=new Map();
+  function readSize(url) {
+    if (reads.has(url)) return reads.get(url);
+    const video=document.createElement('video');
+    let resolve;
+    const result=new Promise(done=>{resolve=done});
+    const job={result,stop:()=>finish('')};
+    reads.set(url,job);
+    const timer=setTimeout(job.stop,12000);
+    function finish(text) {
+      if (reads.get(url)!==job) return;
+      reads.delete(url);
+      clearTimeout(timer);
+      video.onloadedmetadata=video.onerror=null;
+      video.removeAttribute('src');
+      video.load();
+      resolve(text);
+    }
+    video.muted=true;
+    video.playsInline=true;
+    video.preload='metadata';
+    video.onloadedmetadata=()=>finish(measure(url,video));
+    video.onerror=job.stop;
+    video.src=url;
+    video.load();
+    return job;
+  }
+  let pending, observer;
+  const visible=new Map();
+  function cancel() {
+    pending?.();
+    observer?.disconnect();
+    observer=null;
+    visible.clear();
+    for (const job of reads.values()) job.stop();
+  }
+  function scan() {
+    for (const [button,url] of visible) {
+      if (pending || reads.size>=2) return;
+      visible.delete(button);
+      observer?.unobserve(button);
+      if (!button.isConnected || button.closest('[hidden],dialog:not([open])')) continue;
+      const cached=sizes.get(url);
+      if (cached && Date.now()-cached.checked<30*60000) {resolution(button,cached.text);continue;}
+      readSize(url).result.then(text=>{
+        if (button.isConnected) resolution(button,text);
+        scan();
+      });
+    }
+  }
+  function watchSizes(panel,entries) {
+    cancel();
+    const auto=!!window.IntersectionObserver && !navigator.connection?.saveData;
+    const urls=new WeakMap();
+    if (auto) observer=new IntersectionObserver((changes,watch)=>{
+      if (watch!==observer) return;
+      for (const {target,isIntersecting} of changes) {
+        if (isIntersecting) visible.set(target,urls.get(target));
+        else visible.delete(target);
+      }
+      scan();
+    });
+    panel.querySelectorAll('[data-preplay],[data-web-choice]').forEach((button,i)=>{
+      const url=secure(entries[i]?.url);
+      if (!url) return;
+      let label=button.querySelector('small');
+      if (!label) {
+        label=document.createElement('small');
+        label.textContent=button.textContent;
+        button.replaceChildren(label);
+      }
+      const badge=document.createElement('span');
+      badge.className='ws-resolution';
+      label.before(badge);
+      const active=document.getElementById('vod-video');
+      if (active?.currentSrc===url) measure(url,active);
+      const cached=sizes.get(url);
+      if (cached && Date.now()-cached.checked<30*60000) return resolution(button,cached.text);
+      resolution(button,'',auto);
+      urls.set(button,url);
+      observer?.observe(button);
+    });
+  }
   function select(button,src,play) {
     if (!button || button.hasAttribute('aria-busy')) return;
-    cancel();
-    if (src.startsWith('https:')) { play(); return; }
+    pending?.();
+    if (src.startsWith('https:')) { cancel(); play(); return; }
     const url = secure(src);
     if (!url) return;
-    // Uma requisição HEAD não comprova que o navegador consegue ler o vídeo.
-    // Teste só a opção escolhida e preserve o player atual até a confirmação.
-    const video = document.createElement('video');
+    // Antes do primeiro play, aproveite a leitura que acabou de ter sucesso.
+    // Na troca do vídeo em andamento, preserve a verificação da nova fonte.
+    const cached=sizes.get(url);
+    if (button.hasAttribute('data-preplay') && cached && Date.now()-cached.checked<30000) {
+      cancel(); play(); return;
+    }
     const label = button.querySelector('small') || button;
     const initial = label.dataset.original || label.textContent;
     label.dataset.original = initial;
     label.setAttribute('aria-live','polite');
     label.textContent = initial + ' · Verificando…';
     button.setAttribute('aria-busy','true');
-    const timeout = setTimeout(()=>finish(false),12000);
-    const abort = () => finish(null);
-    pending = abort;
-    function finish(ok) {
-      if (pending !== abort) return;
-      pending = null;
-      clearTimeout(timeout);
-      video.onloadedmetadata = video.onerror = null;
-      video.removeAttribute('src');
-      video.load();
+    const abort=()=>{
+      pending=null;
       button.removeAttribute('aria-busy');
-      label.textContent = ok === false ? initial + ' · Falhou, tentar de novo' : initial;
+      label.textContent=initial;
+    };
+    pending=abort;
+    visible.delete(button);
+    observer?.unobserve(button);
+    readSize(url).result.then(text=>{
+      if (pending!==abort) return;
+      abort();
       if (!button.isConnected || button.closest('[hidden],dialog:not([open])')) return;
-      if (ok) play();
-    }
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = 'metadata';
-    video.onloadedmetadata = () => finish(video.videoWidth>0 && video.videoHeight>0);
-    video.onerror = () => finish(false);
-    video.src = url;
-    video.load();
+      if (text) {cancel();play();return;}
+      label.textContent=initial+' · Falhou, tentar de novo';
+      resolution(button,'');
+      scan();
+    });
   }
   // Um único link de mídia por arquivo. O endereço permanece local e nunca
   // é passado a um conversor externo, a um comando ou ao nome do arquivo.
@@ -2544,6 +2658,7 @@ const WebVodSources = (() => {
     setTimeout(()=>URL.revokeObjectURL(blob),60000);
   }
   function addVlc(panel,entries,ep,title) {
+    watchSizes(panel,entries);
     const note=document.createElement('div');
     note.className='ws-vlc-note';
     note.setAttribute('role','status');
@@ -2568,7 +2683,8 @@ const WebVodSources = (() => {
       vlc.onclick=e=>{
         e.preventDefault();
         e.stopPropagation();
-        cancel();
+        pending?.();
+        scan();
         playlist(url,caption);
         note.textContent='Abra o .xspf baixado no VLC. Não compartilhe o arquivo, pois ele contém o link de acesso.'+
           (url.protocol==='http:'?' Esta fonte usa HTTP sem criptografia.':'');
