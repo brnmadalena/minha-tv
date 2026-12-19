@@ -910,6 +910,11 @@ html.ws-on .ws-live .browser-live-frame:fullscreen.ws-idle .ws-dbl{cursor:none}
  #ws .ws-agenda-bar [data-sport]:only-child{display:flex;flex-grow:0;min-height:42px;gap:8px}
 }
 @media(max-width:355px){#ws .ws-agenda-bar [data-sport]{font-size:12px;min-width:63px;padding-inline:1px}}
+#ws .ws-catalog-credit { margin: 32px 0 20px; color: #aab6c9; font-size: 13px; line-height: 1.55; }
+#ws .ws-catalog-credit summary { cursor: pointer; width: fit-content; padding: 12px 0; }
+#ws .ws-catalog-credit summary:hover { color: #fff; }
+#ws .ws-catalog-credit img { margin: 10px 0 0; }
+#ws .ws-catalog-credit p { margin: 8px 0; }
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -2705,6 +2710,128 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     return libraryChoices(type || '').slice(0, limit || 8).map((choice) => { const entry = libraryEntry(choice); return { title: choice.catalog.name + (type ? '' : ` · ${choice.catalog.type === 'series' ? 'Séries' : 'Filmes'}`), items: entry.items.map((i) => addonItem(i)) }; }).filter((r) => r.items.length);
   }
   function vodRows(type) { const want = type === 'series' ? 's' : type === 'movie' ? 'f' : ''; return (vod.rows || []).map((row) => ({ title: row.title || 'Para assistir', items: (row.items || []).filter((i) => !want || i.type === want).map((i) => vodItem(i)) })).filter((r) => r.items.length); }
+  // O TMDB ordena as coleções. A chave para reprodução continua sendo a do Saimo.
+  const catalogs = new Map(), matched = new Map();
+  const genreLabels = {53:'Suspense',10759:'Ação e aventura',10762:'Infantil',10763:'Notícias',10765:'Ficção e fantasia',10766:'Novela',10767:'Talk show',10768:'Guerra e política'};
+  const genreLabel = g => genreLabels[g.id] || g.name;
+  const tmdbImage = (path, size) => /^\/[\w.-]+\.(jpg|png|webp)$/i.test(path || '') ? 'https://image.tmdb.org/t/p/' + size + path : '';
+  async function loadCatalog(type) {
+    const cloud = window.MinhaTvCloudConfig, apiType = type === 'series' ? 'tv' : 'movie';
+    const key = 'minhatv:tmdb:v2:' + apiType;
+    const valid = d => d?.type === apiType && Array.isArray(d.genres) && d.titles && d.lists &&
+      Object.values(d.lists).every(Array.isArray) && Object.keys(d.titles).length > 0;
+    let cached;
+    try { cached = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+    if (valid(cached) && Date.now() - cached.updated < 86400000) {
+      catalogs.set(type, cached);
+      if (Date.now() - cached.updated < 10800000) return;
+    }
+    if (!cloud?.supabaseUrl || !cloud.supabasePublishableKey) return;
+    const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 9500);
+    try {
+      const r = await fetch(cloud.supabaseUrl + '/functions/v1/tmdb-catalog?type=' + apiType, {
+        signal: abort.signal, credentials: 'omit',
+        headers: { apikey: cloud.supabasePublishableKey, Authorization: 'Bearer ' + cloud.supabasePublishableKey }
+      });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!valid(d)) return;
+      catalogs.set(type,d);
+      try { localStorage.setItem(key, JSON.stringify(d)); } catch (_) {}
+    } catch (_) { /* Reutiliza a última resposta ou as listas locais. */ }
+    finally { clearTimeout(timer); }
+  }
+  const catalogReady = Promise.allSettled(['movie','series'].map(loadCatalog));
+  function catalogFor(type) {
+    const data = catalogs.get(type);
+    if (!data || !vod.ready || !vod.search.length) return null;
+    const prev = matched.get(type);
+    if (prev?.data === data && prev.search === vod.search && prev.meta === vod.meta) return prev;
+    const series = type === 'series', want = series ? 's' : 'f';
+    const names = new Map(data.genres.map(g => [g.id,genreLabel(g)]));
+    const byId = new Map(), groups = new Map(), candidates = new Map(), byPoster = new Map();
+    for (const [id,t] of Object.entries(data.titles)) if (t.poster) byPoster.set(t.poster,Number(id));
+    for (const raw of vod.search) {
+      if (raw.type !== want) continue;
+      const meta = vod.meta.get(raw.key) || vod.meta.get(VodCore.key(want,raw.title));
+      if (!meta) continue;
+      const id = Number(meta.tmdb) || byPoster.get('/' + (meta.image || '').split('/').pop()), t = data.titles[id];
+      if (t) {
+        const year = raw.year || VodCore.yearOf(raw.title);
+        const exact = [t.name,t.original].some(name => name && norm(clean(name)) === norm(clean(raw.title)));
+        const score = (exact ? 4 : 0) + (year && year === t.year ? 2 : 0) + (meta.image && t.poster && meta.image.endsWith(t.poster) ? 1 : 0);
+        if (exact && (!year || !t.year || year === t.year) && score > (candidates.get(id)?.score || 0)) candidates.set(id,{raw,score});
+      }
+      if (!meta.image) continue;
+      for (let g of meta.genres || []) {
+        if (g === 'Soap') g = 'Novela';
+        if (g === 'TV') g = 'Cinema TV';
+        if (!groups.has(g)) groups.set(g,[]);
+        groups.get(g).push(raw);
+      }
+    }
+    for (const [id,{raw}] of candidates) {
+      const t = data.titles[id], item = vodItem(raw);
+      item.poster = tmdbImage(t.poster,'w342') || item.poster;
+      item.image = item.poster;
+      item.background = tmdbImage(t.backdrop,'w1280');
+      item.description = t.overview || item.description;
+      item.year ||= t.year;
+      const genres = (t.genres || []).map(g => names.get(g)).filter(Boolean);
+      if (genres.length) item.genres = genres;
+      byId.set(id,item);
+    }
+    const labels = {
+      trending: series ? 'Séries em alta' : 'Em alta',
+      new: (series ? 'Séries novas de ' : 'Lançamentos de ') + data.year,
+      rated: series ? 'Séries mais bem avaliadas' : 'Filmes mais bem avaliados',
+      popular: series ? 'Séries populares' : 'Filmes populares', anime:'Animes', drama:'Doramas'
+    };
+    const rows = Object.entries(labels).map(([k,title]) => ({
+      title, items: uniq((data.lists[k] || []).map(id => byId.get(id)).filter(Boolean)), tmdb:true
+    })).filter(r => r.items.length);
+    if (!rows.length) return null;
+    const result = {data, search:vod.search, meta:vod.meta, rows, groups};
+    matched.set(type,result);
+    return result;
+  }
+  function curated(type) {
+    const c = catalogFor(type);
+    if (!c) return vodRows(type);
+    const extra = vodRows(type).filter(r => !c.rows.some(row => row.title === r.title));
+    return [...c.rows,...extra];
+  }
+  function highlights() {
+    return ['movie','series'].map(type => curated(type)[0]).filter(Boolean);
+  }
+  function rankedGenres(type) {
+    const c = catalogFor(type);
+    if (!c) return genreRows(type);
+    if (c.ranked) return c.ranked;
+    // Mantém a biblioteca completa em "Ver mais", depois dos destaques do TMDB.
+    const ordered = uniq(c.rows.flatMap(r => r.items));
+    const order = ['Ação','Ação e aventura','Comédia','Drama','Terror','Suspense','Animação','Ficção científica','Ficção e fantasia','Aventura','Romance','Crime','Família','Documentário','Fantasia','Mistério','Guerra'];
+    const genres = new Set([...order,...c.data.genres.map(genreLabel),...c.groups.keys()]);
+    const items = new Map();
+    c.ranked = [];
+    for (const title of genres) {
+      const raw = c.groups.get(title) || [];
+      const front = ordered.filter(item => item.genres.includes(title));
+      if (raw.length + front.length < 6) continue;
+      const list = uniq([...front,...raw.map(i => {
+        if (!items.has(i.key)) items.set(i.key,vodItem(i));
+        return items.get(i.key);
+      })]);
+      if (list.length >= 6) c.ranked.push({title,items:list,ranked:true});
+    }
+    return c.ranked;
+  }
+  function catalogCredit(type) {
+    const c = catalogFor(type);
+    if (!c) return '';
+    const stamp = new Date(c.data.updated).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'});
+    return '<details class="ws-catalog-credit"><summary>Sobre o catálogo · TMDB</summary><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer"><img width="110" alt="TMDB" loading="lazy" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"></a><p>Seleções do TMDB atualizadas em '+h(stamp)+' (Brasília). Os gêneros incluem também os demais títulos do Saimo. Seus addons mantêm as próprias listas.</p><p lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></details>';
+  }
   function genreRows(type) {
     if (!vod.ready || !vod.search.length) return [];
     const want = type === 'series' ? 's' : 'f', groups = new Map();
@@ -2910,7 +3037,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     </button>`);
   }
   function rowHTML(row) {
-    const all = uniq(row.items), more = row.more && all.length > 7;
+    const all = row.ranked ? row.items : uniq(row.items), more = row.more && all.length > 7;
     const cards = all.slice(0, 24).map(it => posterCard(row, it)).join('');
     return `<section class="ws-row" data-row="${h(row.title)}"><div class="ws-row-head"><h2>${h(row.title)}</h2>${more ? `<a class="ws-more ws-more-btn" href="#${h(row.more)}/ver/${h(slug(row.title))}">Ver mais <span>${all.length}</span>${ic('right')}</a>` : ''}</div><div class="ws-rail-wrap"><button class="ws-rail-btn l" data-rail="-1" aria-label="Voltar">${ic('left')}</button><div class="ws-rail ws-posters">${cards}</div><button class="ws-rail-btn r" data-rail="1" aria-label="Avançar">${ic('right')}</button></div></section>`;
   }
@@ -2933,7 +3060,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const fav = (state.channels || []).filter((c) => state.favorites.has('channel:' + c.id));
     html += channelRail(fav, 'Seus canais');
     html += channelRail(sortChannels(state.channels || []).filter((c) => c.category === 'Esportes').slice(0, 20), 'Canais de esporte');
-    html += [...addonRows('', 3), ...vodRows('').slice(0, 2)].map(rowHTML).join('');
+    html += [...highlights(), ...addonRows('', 3)].map(rowHTML).join('');
     html += channelRail(sortChannels(state.channels || []).filter((c) => programActive(currentProgram(c))).slice(0, 24), 'No ar agora');
     return html || loading();
   }
@@ -3120,7 +3247,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   let heroTimer = 0, heroList = [];
   function vodHeroHTML(view) {
     const type = view === 'series' ? 'series' : view === 'filmes' ? 'movie' : '';
-    const rows = [...addonRows(type, 4), ...vodRows(type)];
+    const rows = [...(type ? curated(type) : highlights()), ...addonRows(type, 4)];
     const seen = new Set(); heroList = [];
     for (const r of rows) for (const it of r.items) if (heroList.length < 8 && !seen.has(it.key)) { seen.add(it.key); heroList.push(it); }
     if (!heroList.length) return '';
@@ -3149,9 +3276,17 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   function vodPageRows(view) {
     const type = view === 'series' ? 'series' : 'movie', rows = [];
     const cont = continueItems(type); if (cont.length) rows.push({ title: 'Continuar assistindo', items: cont, continuing: true });
-    rows.push(...addonRows(type, 10), ...vodRows(type), ...genreRows(type));
-    rows.forEach((r) => { r.more = view; });
-    return rows;
+    const top = curated(type);
+    rows.push(...top.slice(0,2), ...addonRows(type,10), ...top.slice(2), ...rankedGenres(type));
+    const uniqueRows = rows.map(r => ({...r,more:view}));
+    const seen = new Set();
+    for (const r of uniqueRows) {
+      let title = r.title, i = 2;
+      while (seen.has(slug(title))) title = r.title + ' · ' + i++;
+      seen.add(slug(title));
+      if (title !== r.title) r.title = title;
+    }
+    return uniqueRows;
   }
   function pageGrid(view, id) {
     const label = view === 'series' ? 'Séries' : 'Filmes', row = vodPageRows(view).find((r) => slug(r.title) === id);
@@ -3175,7 +3310,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const rows = vodPageRows(view);
     const hero = vodHeroHTML(view);
     if (!rows.length && !hero) return `<div class="ws-page-head"><div><h1>${view === 'series' ? 'Séries' : 'Filmes'}</h1></div></div>${loading()}`;
-    return `${hero}<div class="ws-vrows">${rows.map(rowHTML).join('')}</div>`;
+    return `${hero}<div class="ws-vrows">${rows.map(rowHTML).join('')}</div>${catalogCredit(view === 'series' ? 'series' : 'movie')}`;
   }
   function pageLista() {
     const rows = [], cont = continueItems();
@@ -3847,7 +3982,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const needsScores = ['inicio','agenda','jogo','favoritos','busca'].includes(W.view);
     const tasks = [initialSite.account.then(() => account.syncPromise)];
     if (W.view !== 'conta') tasks.push(initialSite.guide, LiveSources.ready);
-    if (needsCatalog) tasks.push(initialSite.vod);
+    if (needsCatalog) tasks.push(initialSite.vod, catalogReady);
     // A resposta da programação pode acrescentar outras ligas às consultas em curso.
     if (needsScores) tasks.push(initialSite.guide.then(() => loadBoards(ymd(new Date()))));
     await Promise.allSettled(tasks);
@@ -3902,6 +4037,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       if (main().querySelector('#ws-vh')) rotateHero();
     }
     initialSite.vod.then(scheduleRefresh, scheduleRefresh);
+    catalogReady.then(scheduleRefresh);
     try {
       show();
       await readyToShow();
