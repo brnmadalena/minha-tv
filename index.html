@@ -869,13 +869,19 @@ html.ws-on .vod-episode[aria-expanded=true]{background:#1b3559;border-color:#79b
 .ws-preplay .ws-source-row{margin:0}
 .ws-source-row .ws-source{min-width:0;height:auto;min-height:52px;padding:9px 12px;white-space:normal}
 .ws-source-row .ws-source small{min-width:0;white-space:normal;line-height:1.35}
-.ws-source-row .ws-resolution{display:inline-flex;align-items:center;justify-content:center;font:550 11px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.01em;padding:3px 7px;border-radius:7px;background:#ffffff08;color:#a9b6cc}
-.ws-source-row .ws-resolution.is-known{background:#428bff24;color:#accfff;box-shadow:inset 0 0 0 1px #669eff38}
+.ws-source-meta{display:inline-flex;align-items:center;flex-wrap:wrap;min-width:0;gap:5px}
+.ws-source-meta>span{display:inline-flex;align-items:center;justify-content:center;font:550 11px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em;padding:3px 7px;border-radius:7px;background:#ffffff08;color:#a9b6cc}
+.ws-source-meta .ws-resolution{white-space:nowrap}
+.ws-source-meta .ws-resolution.is-known{background:#428bff24;color:#accfff;box-shadow:inset 0 0 0 1px #669eff38}
+.ws-source-meta .ws-source-origin{color:#a4e4d5;background:#38c6ad19;box-shadow:inset 0 0 0 1px #58d4bc2e;overflow-wrap:anywhere;white-space:normal;max-width:100%}
+.ws-addon-choice>span:last-child{min-width:0;overflow-wrap:anywhere}
+.ws-addon-choice .ws-source-meta{display:flex;margin-bottom:6px}
+html.ws-on .web-vod-choices button.ws-addon-choice{display:block;text-transform:none;letter-spacing:normal}
 html.ws-on .web-vod-choices .ws-source-row [data-web-choice]{gap:8px;justify-content:space-between;flex-wrap:wrap;min-width:0}
 .web-vod-choices .ws-source-row small{order:-1;font:inherit;flex:1 1 84px}
 .ws-ep-options .ws-source-row .ws-source{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;padding:8px 12px}
 .ws-ep-options .ws-source-row .ws-source svg{display:none}
-.ws-ep-options .ws-source-row .ws-resolution{grid-column:2;grid-row:1/3}
+.ws-ep-options .ws-source-row .ws-source-meta{grid-column:2;grid-row:1/3;flex-direction:column;align-items:end;gap:3px}
 .ws-ep-options .ws-source-row .ws-source small{grid-column:1;text-align:left;margin:0}
 html.ws-on .ws-source-row button.ws-vlc{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:46px;width:auto;padding:6px 10px;margin:0;border:1px solid #ffffff20;border-radius:12px;background:#ffffff09;color:#f5f7fc;font-size:13px;font-weight:650}
 html.ws-on .ws-source-row button.ws-vlc::after{content:none}
@@ -886,9 +892,9 @@ html.ws-on .ws-source-row button.ws-vlc:is(:hover,:focus-visible){background:#ff
   .ws-source-row .ws-source{flex-wrap:wrap;gap:4px 8px}
   .ws-source-row .ws-source svg{display:none}
   .ws-preplay .ws-source-row .ws-source{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:8px;font-size:14px}
-  .ws-preplay .ws-source-row .ws-resolution{grid-column:2;grid-row:1/3}
+  .ws-preplay .ws-source-row .ws-source-meta{grid-column:2;grid-row:1/3;flex-direction:column;align-items:end;gap:3px}
   .ws-preplay .ws-source-row .ws-source small{grid-column:1;text-align:left;margin:0}
-  .ws-source-row .ws-resolution{font-size:10px;padding:3px 5px}
+  .ws-source-meta>span{font-size:10px;padding:3px 5px}
 }
 @media(max-width:359px){
   .ws-preplay{padding-inline:8px}
@@ -2033,9 +2039,10 @@ async function loadAddonStreams(token = addons.contentToken, generation = accoun
   if (token !== addons.contentToken || generation !== account.generation || episodeId !== addons.episode?.id) return;
   results.forEach(r => { if (r.status === 'fulfilled') (Array.isArray(r.value.json.streams) ? r.value.json.streams : []).slice(0,80).forEach(s => { const stream = AddonCore.stream(s); if (stream) addons.sources.push({...stream,provider:r.value.addon.manifest.name}); }); });
   const usable = addons.sources.filter(addonSourcePlayable), unsupported = addons.sources.filter(s => !addonSourcePlayable(s));
-  $('addon-sources').innerHTML = usable.length ? `<div class="addon-source-list">${addons.sources.map((s,i) => addonSourcePlayable(s) ? `<button class="addon-source" data-addon-source="${i}"><span>${icon('play')}</span><span><strong>${esc(s.provider + ' · ' + s.label)}</strong><small>${esc(s.title || 'Reproduzir esta fonte')}</small></span></button>` : '').join('')}</div>` : `<div class="addon-source-empty"><h3>Nenhuma fonte compatível disponível</h3><p>${!providers.length ? 'Adicione um addon de fontes compatível com este tipo de título.' : 'Os addons consultados não retornaram um vídeo HTTPS compatível. Você pode tentar outra fonte ou atualizar.'}</p></div>`;
+  $('addon-sources').innerHTML = usable.length ? `<div class="addon-source-list">${addons.sources.map((s,i) => addonSourcePlayable(s) ? `<button class="addon-source" data-addon-source="${i}"><span>${icon('play')}</span><span><strong>${esc(s.label)}</strong><small>${esc(s.title || 'Reproduzir esta fonte')}</small></span></button>` : '').join('')}</div>` : `<div class="addon-source-empty"><h3>Nenhuma fonte compatível disponível</h3><p>${!providers.length ? 'Adicione um addon de fontes compatível com este tipo de título.' : 'Os addons consultados não retornaram um vídeo HTTPS compatível. Você pode tentar outra fonte ou atualizar.'}</p></div>`;
   if (unsupported.length) $('addon-sources').innerHTML += `<p class="account-helper">${unsupported.length} ${unsupported.length === 1 ? 'fonte requer' : 'fontes requerem'} um motor de streaming ou player adicional. Fontes torrent, arquivos compactados e DRM não são reproduzidos por este player.</p>`;
   if (results.some(r => r.status === 'rejected')) $('addon-sources').innerHTML += '<p class="account-helper">Alguns addons não responderam. As outras fontes continuam disponíveis.</p>';
+  WebVodSources.addonSources($('addon-sources'),addons.sources);
 }
 function saveAddonProgress() {
   const video = $('addon-video'), item = addons.selected;
@@ -2570,8 +2577,9 @@ const WebVodSources = (() => {
       });
     }
   }
-  function watchSizes(panel,entries) {
+  function watchSizes(panel,entries,fromAddon=false,playing=-1) {
     cancel();
+    if (!panel) return;
     const auto=!!window.IntersectionObserver && !navigator.connection?.saveData;
     const urls=new WeakMap();
     if (auto) observer=new IntersectionObserver((changes,watch)=>{
@@ -2582,20 +2590,44 @@ const WebVodSources = (() => {
       }
       scan();
     });
-    panel.querySelectorAll('[data-preplay],[data-web-choice]').forEach((button,i)=>{
-      const url=secure(entries[i]?.url);
-      if (!url) return;
-      let label=button.querySelector('small');
-      if (!label) {
-        label=document.createElement('small');
-        label.textContent=button.textContent;
-        button.replaceChildren(label);
-      }
+    panel.querySelectorAll('[data-preplay],[data-web-choice],[data-addon-source]').forEach(button=>{
+      // A lista pode omitir fontes incompatíveis. Mantenha o índice original.
+      const index=Number(button.dataset.addonSource ?? button.dataset.webChoice ?? button.dataset.preplay);
+      const entry=entries[index];
+      if (!entry) return;
+      const url=secure(entry.url);
+      const provider=fromAddon ? entry.provider?.trim() || 'Add-on não identificado' : 'Saimo';
+      const meta=document.createElement('span');
+      meta.className='ws-source-meta';
+      const origin=document.createElement('span');
+      origin.className='ws-source-origin';
+      origin.textContent=provider;
+      origin.title=(fromAddon?'Add-on de vídeo · ':'Catálogo padrão · ')+provider;
       const badge=document.createElement('span');
       badge.className='ws-resolution';
-      label.before(badge);
-      const active=document.getElementById('vod-video');
-      if (active?.currentSrc===url) measure(url,active);
+      if (url) meta.append(badge);
+      meta.append(origin);
+      button.querySelector('.ws-source-meta')?.remove();
+      if (fromAddon) {
+        button.classList.add('ws-addon-choice');
+        if (button.hasAttribute('data-addon-source')) button.lastElementChild.prepend(meta);
+        else {
+          const label=document.createElement('span');
+          label.textContent=button.textContent;
+          button.replaceChildren(meta,label);
+        }
+      } else {
+        let label=button.querySelector('small');
+        if (!label) {
+          label=document.createElement('small');
+          label.textContent=button.textContent;
+          button.replaceChildren(label);
+        }
+        label.before(meta);
+      }
+      if (!url) return;
+      const active=document.getElementById(fromAddon?'addon-video':'vod-video');
+      if (active?.currentSrc===url || playing===index) measure(url,active);
       const cached=sizes.get(url);
       if (cached && Date.now()-cached.checked<30*60000) return resolution(button,cached.text);
       resolution(button,'',auto);
@@ -2701,7 +2733,8 @@ const WebVodSources = (() => {
       panel.append(note);
     }
   }
-  return {secure,next,select,cancel,addVlc};
+  function addonSources(panel,entries,playing) { watchSizes(panel,entries,true,playing); }
+  return {secure,next,select,cancel,addVlc,addonSources};
 })();
 
 // Browser capabilities. Android keeps its native player and its existing TV transport.
@@ -2854,7 +2887,7 @@ const WebVodSources = (() => {
   function exit(){
     if(!active())return;const kind=player.kind,sourceIndex=player.sourceIndex;++pendingEpisode;
     if(kind==='vod'){stopVodVideo();$tv('vod-screen').hidden=true;$tv('vod-playback-controls').hidden=true;$tv('vod-playback-status').hidden=true;}
-    else{stopAddonVideo();$tv('addon-video-stage').hidden=true;$tv('addon-video-status').hidden=true;}
+    else{stopAddonVideo();$tv('addon-video-stage').hidden=true;$tv('addon-video-status').hidden=true;WebVodSources.addonSources($tv('addon-sources'),addons.sources);}
     if(kind==='vod'){
       const saved=vod.progress[vod.selected?.key];
       if(saved?.time>10){let b=$tv(saved.season?'vod-resume-series':'vod-start-film');if(!b&&saved.season){b=document.createElement('button');b.id='vod-resume-series';b.className='primary';b.dataset.vodAction='resume-series';$tv('vod-dialog').querySelector('.vod-detail-actions').prepend(b);}if(b){b.disabled=false;b.textContent=saved.season?'Continuar T'+saved.season+' · E'+saved.episode:'Continuar em '+clock(saved.time);}}
@@ -2896,7 +2929,7 @@ const WebVodSources = (() => {
     player.poll=setInterval(update,200);update();focus(player.surface);schedule();
   }
   setVodVideo=function(index,position){if(position>0)nextPosition=position;replacing=true;try{originalSet(index,position);attach('vod',index);}finally{replacing=false;}};
-  playAddonSource=function(index){replacing=true;try{originalAddonPlay(index);attach('addon',index);}finally{replacing=false;}};
+  playAddonSource=function(index){replacing=true;try{WebVodSources.cancel();originalAddonPlay(index);attach('addon',index);}finally{replacing=false;}};
   let choices=[];
   function sheet(title,items,mode){
     if(!active())return;clearTimeout(hideTimer);commitSeek();player.sheet=mode;show();choices=items;
@@ -2917,7 +2950,9 @@ const WebVodSources = (() => {
   ],'options');}
   function info(){const data=item();sheet('Informações',[{label:data?.title||'Título',disabled:true},{label:episode()?'Temporada '+episode().season+' · Episódio '+episode().episode:(data?.year||'Filme'),disabled:true},{label:data?.description||data?.genres?.join(' · ')||'Sem sinopse informada.',disabled:true},{label:'Voltar ao vídeo',run:closeSheet}],'info');}
   function sources(){
-    if(player.kind==='addon'){sheet('Fontes disponíveis',addons.sources.map((s,i)=>({label:(s.provider||'Addon')+' · '+s.label+(!addonSourcePlayable(s)?' · '+(s.reason||'Requer o aplicativo da TV'):''),selected:i===player.sourceIndex,disabled:!addonSourcePlayable(s),run:()=>{nextPosition=player.video.currentTime;nextPaused=player.video.paused;playAddonSource(i);}})),'sources');return;}
+    if(player.kind==='addon'){sheet('Fontes disponíveis',addons.sources.map((s,i)=>({label:s.label+(!addonSourcePlayable(s)?' · '+(s.reason||'Requer o aplicativo da TV'):''),selected:i===player.sourceIndex,disabled:!addonSourcePlayable(s),run:()=>{nextPosition=player.video.currentTime;nextPaused=player.video.paused;playAddonSource(i);}})),'sources');
+      WebVodSources.addonSources(player.root.querySelector('.web-vod-choices'),addons.sources,player.sourceIndex);
+      return;}
     const versions=Object.keys(playbackVersions());sheet('Versão e fontes',[
       ...versions.map(version=>({label:version==='dub'?'Dublado':'Legendado',selected:vod.version===version,run:()=>{if(vod.version===version){sourceList();return;}const pos=player.video.currentTime;nextPaused=player.video.paused;vod.version=version;chooseVodSources();setVodVideo(0,pos);}})),
       {label:'Escolher fonte · '+vod.sources.length+' disponíveis',run:sourceList}
