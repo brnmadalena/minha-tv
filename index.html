@@ -297,6 +297,60 @@ html.ws-on .toast{left:50%;z-index:3000;background:#fff;color:#0b0d12;font-weigh
  .ws-poster-title{font-size:12px;margin-top:7px}
  .ws-poster small{font-size:11px}
 }
+/* Estrutura fixa e movimentos curtos da interface web */
+html.ws-on dialog.ws-detail>.ws-close-pin{position:sticky;top:0;height:0;min-height:0;padding:0;margin:0;z-index:20;overflow:visible;pointer-events:none}
+html.ws-on .ws-close-pin .ws-dh-x{pointer-events:auto;top:14px;right:14px;box-shadow:0 1px 8px #0004;border:1px solid #ffffff30;background:#0a111dd9}
+html.ws-on dialog.web-vod-mode>.ws-close-pin{display:none}
+html.ws-on .ws-close-pin .ws-dh-x:hover{background:#222d3d;transform:scale(1.06)}
+html.ws-on .ws-close-pin .ws-dh-x:active{transform:scale(.93)}
+.ws-vh-art img{position:absolute;inset:0;transition:none;transform:none}
+.ws-vh-art .ws-previous-art{z-index:1;pointer-events:none}
+.ws-scene .ws-dh-bg,.ws-dh-bg{transform:none;transition:opacity .24s ease-out}
+.ws-top{transition:background-color .17s ease-out}
+.ws-top.is-scrolled{background:#0b0d12f5;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.ws-on .ws-tabbar{background:#0f1218fa;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.ws-on dialog::backdrop,html.ws-on dialog.ws-detail::backdrop{background:rgba(4,7,12,.84);backdrop-filter:blur(3px)}
+.ws-posters .ws-poster-art{transition:transform .18s var(--ws-out)}
+.ws-game,.ws-chcard,.ws-prog{transition:transform .17s var(--ws-out),border-color .15s,background-color .15s}
+#ws .ws-platform{transition:transform .18s var(--ws-out),border-color .15s}
+#ws .ws-platform:hover,#ws .ws-platform:focus-visible{filter:none}
+.ws-poster.is-new,.ws-enter,.ws-vh-copy{animation:none}
+.ws-vh-dots button{transition:background-color .15s,width .18s var(--ws-out)}
+@keyframes ws-appear{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+@keyframes ws-picture{from{opacity:.5;transform:scale(1.022)}to{opacity:1;transform:scale(1)}}
+@keyframes ws-tap{0%{scale:.88}65%{scale:1.065}100%{scale:1}}
+@keyframes ws-shift{from{translate:-10px 0;opacity:.3}to{translate:0 0;opacity:1}}
+@keyframes ws-ring{0%{rotate:-12deg;scale:.82}65%{rotate:7deg;scale:1.13}100%{rotate:0deg;scale:1}}
+@keyframes ws-rise{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  html.ws-on:not(.ws-starting) .ws-vh-art #ws-vh-img.is-on{animation:ws-picture .46s var(--ws-out)}
+  html.ws-on:not(.ws-starting) .ws-vh-copy>:not([hidden]){animation:ws-shift .26s var(--ws-out) backwards}
+  .ws-vh-copy .ws-vh-syn{animation-delay:42ms!important}
+  .ws-vh-copy .ws-vh-actions{animation-delay:75ms!important}
+  #ws .ws-top .ws-nav a.is-on,.ws-tabbar a.is-on .ws-i,.ws-star.is-on .ws-i,.ws-chip.is-on,.ws-cat-strip [aria-pressed=true]{animation:ws-tap .21s ease-out}
+  #ws .ws-enter :is(.ws-page-head,.ws-top-grid,.ws-hb,.ws-discover-head,.ws-match-head),.ws-legacy .account-card{animation:ws-appear .22s var(--ws-out)}
+  #ws .ws-enter .ws-hs .ws-crest,.ws-alert-ic svg{animation:ws-tap .35s var(--ws-out)}
+  html.ws-on dialog.ws-detail[open],html.ws-on .player-dialog[open],html.ws-on #live-source-settings[open],html.ws-on #settings[open]{animation:ws-rise .19s var(--ws-out)}
+  .ws-film-panel .ws-strip h3,.ws-info-folds details[open]>:not(summary),.ws-preplay,.ws-dh-copy .ws-facts,.ws-cat-more[open] .ws-cat-menu,.ws-live .ws-servers,.ws-live .ws-zap,.ws-agenda-filter[open]>:not(summary){animation:ws-appear .2s var(--ws-out)}
+  .ws-cast a:nth-child(-n+8)>span{animation:ws-appear .21s var(--ws-out) backwards}
+  .ws-cast a:nth-child(2n)>span{animation-delay:35ms}
+  .ws-cast a:nth-child(3n)>span{animation-delay:60ms}
+  .ws-cast a>span,.ws-stills img,.ws-related img,.ws-g-open .ws-chlogo,.ws-platform img,.ws-btn svg,.ws-chcard .ws-chlogo,.ws-match-side button,.ws-preplay button,.ws-live button svg,.web-vod-controls button,.account-card button,.ws-row-head .ws-more,.ws-dh-x svg{transition:transform .19s var(--ws-out)}
+  .ws-info-folds summary::after{transition:transform .18s ease}
+  #ws :is(.ws-btn,.ws-chcard,.ws-platform,.ws-more,.ws-g-open,.ws-rail-btn,.ws-day,.ws-chip):active,.ws-info-folds button:active,.web-vod-controls button:active,.player-toolbar button:active,.account-card button:active{scale:.96}
+  @media(hover:hover){
+    :is(.ws-cast a,.ws-stills a,.ws-related button,.ws-g-open,.ws-platform,.ws-chcard,.ws-btn,.ws-live button):hover :is(img,.ws-chlogo,.ws-i){transform:scale(1.05)}
+    .ws-cast a:hover>span,.account-card button:hover,.ws-preplay .ws-source:not(:disabled):hover,.web-vod-controls button:hover{transform:translateY(-2px)}
+    .ws-dh-x:hover svg{transform:rotate(90deg)}
+    .ws-nav a:hover,.ws-tabbar a:hover,.ws-more:hover,.ws-g-row:hover .ws-chlogo{transform:translateY(-1px)}
+    .ws-brand:hover svg,.ws-bell:hover svg{animation:ws-ring .28s ease-out}
+    .ws-poster:hover .ws-poster-art{transform:translateY(-3px) scale(1.018)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html.ws-on,html.ws-on body,html.ws-on :is(#ws,.shell,dialog,#ws-boot),html.ws-on :is(#ws,.shell,dialog,#ws-boot) *,html.ws-on :is(#ws,.shell,dialog,#ws-boot) *::before,html.ws-on :is(#ws,.shell,dialog,#ws-boot) *::after,html.ws-on dialog::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  html.ws-on :is(.ws-poster-art,.ws-game,.ws-btn,.ws-chcard,.ws-prog,.ws-platform,.ws-next-row,.ws-more,.ws-icon-btn,.ws-dh-x,.ws-acc,.ws-star):hover{transform:none!important}
+}
 .ws-bar{display:block;height:4px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
 .ws-bar span{display:block;height:100%;background:var(--ws-acc);border-radius:2px}
 .ws-chcard{flex:none;width:240px;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid #1f2430;background:var(--ws-card);text-align:left;scroll-snap-align:start;transition:transform .28s var(--ws-spring),border-color .2s,background .2s}
@@ -1331,7 +1385,15 @@ async function openVod(k) {
     const full = await resolveVodItem(item); if (token !== vod.token || !$('vod-dialog').open&&!$('addon-dialog').open&&!$('addon-install').open) return;
     if (!full) throw new Error();
     vod.selected = enrichVod({ ...item, ...full, image: item.image });
-    $('vod-dialog').innerHTML = vodDialogHTML(vod.selected);
+    {
+      const dialog = $('vod-dialog');
+      const next = document.createElement('template');
+      next.innerHTML = vodDialogHTML(vod.selected);
+      for (const node of [...dialog.childNodes]) {
+        if (!node.matches?.('.ws-close-pin,.ws-dh')) node.remove();
+      }
+      dialog.append(next.content);
+    }
     if (item.type === 's') {
       const file = `series-${encodeURIComponent(full.letter)}-${full.chunk}.txt`;
       if (!vod.chunks.has(file)) vod.chunks.set(file, vodText(file).catch(error => { vod.chunks.delete(file); throw error; }));
@@ -2573,9 +2635,12 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   const safeImg = (u) => { try { return new URL(u).protocol === 'https:' ? u : ''; } catch (_) { return ''; } };
   const bigImg = (u) => String(u || '').replace(/(image\.tmdb\.org\/t\/p\/)(original|w1920|w2160|w3840)\//, '$1w1280/');
   const TZ = 'America/Sao_Paulo';
-  const hhmm = (ts) => { try { return new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(new Date(ts * 1000)); } catch (_) { return ''; } };
-  const ymd = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d).replace(/-/g, '');
-  const dayName = (d) => new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }).format(d);
+  const clockFormat = new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:TZ});
+  const dateFormat = new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
+  const dayFormat = new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long',timeZone:TZ});
+  const hhmm = ts => Number.isFinite(+ts) && Math.abs(ts)<8640000000000 ? clockFormat.format(ts*1000) : '';
+  const ymd = d => dateFormat.format(d).replace(/-/g,'');
+  const dayName = d => dayFormat.format(d);
   const now = () => Date.now() / 1000;
   const debounce = (fn, ms) => { let t = 0; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
   function fire(attr, value) { const b = document.createElement('button'); b.setAttribute(attr, value); b.hidden = true; document.body.appendChild(b); try { b.click(); } finally { b.remove(); } }
@@ -2906,11 +2971,13 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
         if (score > (candidates.get(id)?.score || 0)) candidates.set(id,{raw,score});
       }
       if (!meta.image) continue;
+      // Projeção leve compartilhada por gêneros. Só materializa a ficha quando a capa entra na página.
+      const preview = {raw,key:raw.key,title:raw.title,year:raw.year,image:meta.image};
       for (let g of meta.genres || []) {
         if (g === 'Soap') g = 'Novela';
         if (g === 'TV') g = 'Cinema TV';
         if (!groups.has(g)) groups.set(g,[]);
-        groups.get(g).push(raw);
+        groups.get(g).push(preview);
       }
     }
     for (const [id,{raw}] of candidates) {
@@ -2973,16 +3040,12 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const ordered = uniq(c.rows.flatMap(r => r.items));
     const order = ['Ação','Ação e aventura','Comédia','Drama','Terror','Suspense','Animação','Ficção científica','Ficção e fantasia','Aventura','Romance','Crime','Família','Documentário','Fantasia','Mistério','Guerra'];
     const genres = new Set([...order,...c.data.genres.map(genreLabel),...c.groups.keys()]);
-    const items = new Map();
     c.ranked = [];
     for (const title of genres) {
       const raw = c.groups.get(title) || [];
       const front = ordered.filter(item => item.genres.includes(title));
       if (raw.length + front.length < 6) continue;
-      const list = uniq([...front,...raw.map(i => {
-        if (!items.has(i.key)) items.set(i.key,vodItem(i));
-        return items.get(i.key);
-      })]);
+      const list = uniq([...front,...raw]);
       if (list.length >= 6) c.ranked.push({title,items:list,ranked:true});
     }
     return c.ranked;
@@ -3186,12 +3249,13 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   }
   // Uma única capa para as fileiras, a busca e as páginas "Ver mais".
   function posterCard(row, item, animationIndex = -1) {
+    if (item.raw) item = item.card || (item.card = vodItem(item.raw));
     const src = item.poster || item.image, p = item.progress;
     const name = item.title?.trim() || 'Título não informado';
     const title = h(name), info = [name, item.year, item.genres?.[0]].filter(Boolean).join(' · ');
     const episode = p?.season ? `<small>T${h(p.season)} · E${h(p.episode)}</small>` : '';
     const progress = p?.duration > 0 ? `<i class="ws-bar"><span style="width:${Math.min(100, Math.max(0, p.time / p.duration * 100))}%"></span></i>` : '';
-    const art = src ? `<img src="${h(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+    const art = src ? `<img src="${h(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '';
     const motion = animationIndex < 0 ? 'class="ws-poster"' : `class="ws-poster is-new" style="--i:${Math.min(animationIndex, 24)}"`;
     return withDismiss(row, item, `<button type="button" ${motion} data-open="${item.kind}" data-key="${h(item.key)}" title="${h(info)}">
       <span class="ws-poster-art" aria-hidden="true">${art}<span class="ws-poster-empty">${ic(item.type === 'series' ? 'series' : 'film')}</span>${progress}</span>
@@ -3225,9 +3289,9 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     if (cont.length) html += rowHTML({ title: 'Continuar assistindo', items: cont, continuing: true });
     const fav = (state.channels || []).filter((c) => state.favorites.has('channel:' + c.id));
     html += channelRail(fav, 'Seus canais');
-    html += channelRail(sortChannels(state.channels || []).filter((c) => c.category === 'Esportes').slice(0, 20), 'Canais de esporte');
+    html += channelRail(sortChannels((state.channels || []).filter((c) => c.category === 'Esportes')).slice(0, 20), 'Canais de esporte');
     html += [...highlights(), ...addonRows('', 3)].map(rowHTML).join('');
-    html += channelRail(sortChannels(state.channels || []).filter((c) => programActive(currentProgram(c))).slice(0, 24), 'No ar agora');
+    html += channelRail(sortChannels((state.channels || []).filter((c) => programActive(currentProgram(c)))).slice(0, 24), 'No ar agora');
     return html || loading();
   }
   const loading = () => `<div class="ws-loading"><span></span><span></span><span></span></div>`;
@@ -3428,27 +3492,119 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     for (const r of rows) for (const it of r.items) if (heroList.length < 8 && !seen.has(it.key)) { seen.add(it.key); heroList.push(it); }
     if (!heroList.length) return '';
     if (W.heroIndex >= heroList.length) W.heroIndex = 0;
-    const it = heroList[W.heroIndex];
+    return heroMarkup(heroList[W.heroIndex]);
+  }
+  function heroMarkup(it) {
     return `<section class="ws-vh" id="ws-vh" data-key="${h(it.key)}"><div class="ws-vh-art"><img id="ws-vh-img" alt="" referrerpolicy="no-referrer"></div><div class="ws-vh-shade"></div>
       <div class="ws-vh-copy">${it.feature ? `<div class="ws-feature">${scoreHTML(it)}<span>${h(it.feature)}</span></div>` : ''}<p class="ws-vh-kick">${it.type === 'series' ? 'Série' : 'Filme'}${it.year ? ' · ' + h(it.year) : ''}${(it.genres || []).length ? ' · ' + h(it.genres.slice(0, 2).join(' · ')) : ''}</p><img id="ws-vh-logo" class="ws-vh-logo" alt="${h(it.title)}" hidden referrerpolicy="no-referrer"><h1 id="ws-vh-title">${h(it.title)}</h1><p class="ws-vh-syn" id="ws-vh-syn">${h(it.description || '')}</p>
       <div class="ws-vh-actions"><button class="ws-btn ws-btn-primary" data-open="${it.kind}" data-key="${h(it.key)}">${ic('play')}<span>Assistir</span></button><button class="ws-btn ws-btn-glass" data-fav-item="${it.kind}" data-key="${h(it.key)}">${ic(isFavItem(it.kind, it.key) ? 'check' : 'plus')}<span>Minha lista</span></button></div></div>
       <div class="ws-vh-dots">${heroList.map((_, i) => `<button class="${i === W.heroIndex ? 'is-on' : ''}" data-hero="${i}" aria-label="Destaque ${i + 1}"></button>`).join('')}</div></section>`;
   }
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const allowMotion = () => !motion.matches && !document.hidden;
+  const smooth = () => motion.matches ? 'instant' : 'smooth';
+  let nextHero = null, heroRequest = 0, warmTimer;
+  async function heroAssets(item,quick=false) {
+    const art = await Promise.race([findArt(item),new Promise(resolve => setTimeout(()=>resolve({}),quick && item.background ? 180 : 1800))]);
+    const loadImage = async url => {
+      if (!url) return null;
+      const img = new Image();
+      img.referrerPolicy = 'no-referrer';
+      img.decoding = 'async';
+      img.src = url;
+      try { await img.decode(); return img.naturalWidth ? img : null; } catch (_) { return null; }
+    };
+    const backdrop = loadImage(bigImg(art.background || item.background || item.image));
+    const logo = loadImage(art.logo || item.logo);
+    const limited = (p,ms)=>Promise.race([p,new Promise(resolve=>setTimeout(()=>resolve(null),ms))]);
+    const [picture,mark] = await Promise.all([limited(backdrop,3300),limited(logo,quick ? 220 : 1600)]);
+    return {picture,mark,description:art.description};
+  }
+  function applyHeroArt(box,item,{picture,mark,description}) {
+    if (picture) {
+      picture.id='ws-vh-img'; picture.alt=''; picture.className='is-on';
+      box.querySelector('#ws-vh-img').replaceWith(picture);
+    } else {
+      const fallback = box.querySelector('#ws-vh-img');
+      fallback.onload=()=>fallback.classList.add('is-on');
+      if (item.background || item.image) fallback.src=bigImg(item.background || item.image);
+    }
+    if (mark?.naturalWidth > 20) {
+      mark.id='ws-vh-logo'; mark.alt=item.title; mark.className='ws-vh-logo';
+      box.querySelector('#ws-vh-logo').replaceWith(mark);
+      box.querySelector('#ws-vh-title').hidden=true;
+    }
+    if (description && !item.description) box.querySelector('#ws-vh-syn').textContent=description;
+  }
   function paintVodHero() {
-    const box = document.getElementById('ws-vh'); if (!box) return; const it = heroList[W.heroIndex]; if (!it || box.dataset.painted === it.key) return; box.dataset.painted = it.key;
-    box.artReady = findArt(it).then((art) => {
-      if (!box.isConnected || box.dataset.key !== it.key) return;
-      const im = box.querySelector('#ws-vh-img'), src = bigImg(art.background || it.background || it.image);
-      if (src) { im.onload = () => im.classList.add('is-on'); im.src = src; }
-      if (art.logo) { const lg = box.querySelector('#ws-vh-logo'); lg.onload = () => { if (lg.naturalWidth > 20) { lg.hidden = false; box.querySelector('#ws-vh-title').hidden = true; } }; lg.src = art.logo; }
-      if (art.description && !it.description) box.querySelector('#ws-vh-syn').textContent = art.description;
+    const box = main().querySelector('#ws-vh'), item = heroList[W.heroIndex];
+    if (!box) { clearTimeout(heroTimer); clearTimeout(warmTimer); nextHero=null; return; }
+    if (!item || box.dataset.painted===item.key) return;
+    box.dataset.painted=item.key;
+    box.artReady=heroAssets(item).then(assets=>{
+      if (box.isConnected && box.dataset.key===item.key) applyHeroArt(box,item,assets);
     });
     if (!R.classList.contains('ws-starting')) rotateHero();
   }
-  function rotateHero() {
-    clearTimeout(heroTimer);
-    heroTimer = setTimeout(() => { if (W.view === 'filmes' || W.view === 'series' || (W.view === 'inicio' && !document.querySelector('.ws-hs'))) { W.heroIndex = (W.heroIndex + 1) % Math.max(1, heroList.length); paint(true); } }, 9000);
+  function heroVisible(box) {
+    return box && allowMotion() && !document.querySelector('dialog[open]') &&
+      box.getBoundingClientRect().bottom>100 && !box.querySelector('.ws-vh-actions:focus-within');
   }
+  async function switchHero(index,automatic=false) {
+    const box=main().querySelector('#ws-vh'), item=heroList[index], request=++heroRequest;
+    if (!box || !item) return;
+    clearTimeout(heroTimer); clearTimeout(warmTimer);
+    const dots=box.querySelectorAll('[data-hero]');
+    dots.forEach((dot,i)=>dot.classList.toggle('is-on',i===index));
+    if (index===W.heroIndex) { rotateHero(); return; }
+    const prepared = nextHero?.key===item.key ? nextHero.assets : heroAssets(item,true);
+    nextHero=null;
+    const assets=await prepared;
+    if (request!==heroRequest || !box.isConnected || heroList[index]?.key!==item.key) return;
+    if (automatic && !heroVisible(box)) {
+      dots.forEach((dot,i)=>dot.classList.toggle('is-on',i===W.heroIndex));
+      rotateHero(); return;
+    }
+    // Só o destaque muda. As fileiras e a posição da rolagem ficam intactas.
+    const previous=heroMarkup(heroList[W.heroIndex]);
+    W.heroIndex=index;
+    const markup=heroMarkup(item), tpl=document.createElement('template');
+    tpl.innerHTML=markup;
+    const fresh=tpl.content.firstElementChild;
+    W.blocks[Array.prototype.indexOf.call(box.parentElement.children,box)]=fresh.outerHTML;
+    W.lastHTML=W.lastHTML.replace(previous,()=>markup);
+    applyHeroArt(fresh,item,assets);
+    const old=box.querySelector('#ws-vh-img');
+    if (allowMotion() && old?.naturalWidth && assets.picture) {
+      old.removeAttribute('id');old.className='is-on ws-previous-art';
+      fresh.querySelector('.ws-vh-art').prepend(old);
+      const fade=old.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out'});
+      fade.onfinish=()=>old.remove();
+    }
+    fresh.dataset.painted=item.key;
+    const focused=dots[index]===document.activeElement;
+    fresh.querySelector('.ws-vh-dots').replaceWith(box.querySelector('.ws-vh-dots'));
+    box.replaceWith(fresh);
+    if (focused) dots[index].focus({preventScroll:true});
+    rotateHero();
+  }
+  function rotateHero() {
+    clearTimeout(heroTimer); clearTimeout(warmTimer);
+    const box=main().querySelector('#ws-vh');
+    if (!box || !allowMotion() || heroList.length<2) return;
+    const index=(W.heroIndex+1)%heroList.length;
+    warmTimer=setTimeout(()=>{
+      const item=heroList[index];
+      if (item && box.isConnected && heroVisible(box) && !navigator.connection?.saveData && nextHero?.key!==item.key)
+        nextHero={key:item.key,assets:heroAssets(item)};
+    },1800);
+    heroTimer=setTimeout(()=>{
+      if (!box.isConnected) return;
+      if (heroVisible(box)) switchHero(index,true); else rotateHero();
+    },9000);
+  }
+  document.addEventListener('visibilitychange',rotateHero);
+  motion.addEventListener?.('change',rotateHero);
   function vodPageRows(view) {
     const type = view === 'series' ? 'series' : 'movie', rows = [];
     const cont = continueItems(type); if (cont.length) rows.push({ title: 'Continuar assistindo', items: cont, continuing: true });
@@ -3468,7 +3624,8 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const label = view === 'series' ? 'Séries' : 'Filmes', row = vodPageRows(view).find((r) => slug(r.title) === id);
     const back = `<a class="ws-back" href="#${view}">${ic('left')}${label}</a>`;
     if (!row) return `${back}${vod.ready ? `<div class="ws-empty"><h2>Lista não encontrada</h2><p>Ela pode ter mudado. Volte e escolha outra.</p></div>` : loading()}`;
-    const all = uniq(row.items), limit = W.gridLimit || 60;
+    const all = row.ranked ? row.items : uniq(row.items), limit = W.gridLimit || 60;
+    W.gridBatch = {row,all};
     const cards = all.slice(0, limit).map((it, i) => posterCard(row, it, i >= limit - 60 ? i % 60 : -1)).join('');
     return `${back}<div class="ws-page-head"><div><h1>${h(row.title)}</h1><p>${all.length} ${view === 'series' ? (all.length === 1 ? 'série' : 'séries') : (all.length === 1 ? 'filme' : 'filmes')}${row.service ? ' · Brasil · JustWatch' : ''}</p></div></div><div class="ws-grid">${cards}</div>${all.length > limit ? `<div class="ws-grid-more" id="ws-grid-more">${loading()}</div>` : ''}`;
   }
@@ -3478,7 +3635,20 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const el = more || document.getElementById('ws-grid-more');
     if (gridObs) gridObs.disconnect();
     if (!el || !('IntersectionObserver' in window)) return;
-    gridObs = new IntersectionObserver((e) => { if (el.isConnected && e.some((x) => x.isIntersecting)) { gridObs.disconnect(); if (more) more.click(); else { W.gridLimit = (W.gridLimit || 60) + 60; paint(true); } } }, { rootMargin: '900px 0px' });
+    gridObs = new IntersectionObserver(entries => {
+      if (!el.isConnected || !entries.some(x=>x.isIntersecting)) return;
+      gridObs.disconnect();
+      if (more) { more.click(); return; }
+      const grid=el.previousElementSibling;
+      if (!grid?.matches('.ws-grid') || !W.gridBatch) return;
+      const {row,all}=W.gridBatch, from=grid.childElementCount;
+      W.gridLimit=from+60;
+      const cards=all.slice(from,W.gridLimit).map((item,i)=>posterCard(row,item,i)).join('');
+      const chunk=document.createRange().createContextualFragment(cards);
+      watchEntrances(chunk);
+      grid.append(chunk);
+      if (W.gridLimit>=all.length) el.remove(); else gridObs.observe(el);
+    },{rootMargin:'900px 0px'});
     gridObs.observe(el);
   }
   function browseCatalog(view,rows) {
@@ -3563,6 +3733,52 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       default: return pageInicio();
     }
   }
+  // Anima só os elementos que se aproximam da área visível.
+  const entrances = new WeakSet();
+  const reveal = typeof IntersectionObserver==='function' ? new IntersectionObserver(entries=>{
+    let delay=0;
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const el=entry.target;
+      reveal.unobserve(el);
+      entrances.add(el);
+      if (!allowMotion() || !el.isConnected || entry.boundingClientRect.bottom<0 || !el.animate) continue;
+      el.animate([{opacity:.45,translate:'0 12px'},{opacity:1,translate:'0 0'}],
+        {duration:235,delay:Math.min(84,delay),fill:'backwards',easing:'cubic-bezier(.2,.7,.2,1)'});
+      delay+=15;
+    }
+  },{rootMargin:'0px 0px 35px 0px'}) : null;
+  function watchEntrances(container) {
+    if (!reveal || !allowMotion() || R.classList.contains('ws-starting')) return;
+    const targets = container.querySelectorAll('.ws-poster.is-new,.ws-row,.ws-game,.ws-next-row,.ws-match-side>section,.ws-grid>.ws-poster,.ws-g-row,.ws-platform,.ws-match-main>section');
+    for (const el of targets) {
+      if (entrances.has(el)) continue;
+      reveal.observe(el);
+    }
+  }
+  // Um único ouvinte para falhas de imagem em vez de adicionar novos a cada atualização.
+  root.addEventListener('error',e=>{
+    const img=e.target;
+    if (img.tagName!=='IMG') return;
+    const crest=img.closest('.ws-crest');
+    if (crest) { crest.classList.add('ws-crest-txt'); crest.textContent='•'; }
+    else if (img.id!=='ws-vh-img' && img.id!=='ws-vh-logo') img.remove();
+  },true);
+  function measureRails(container) {
+    const data=Array.from(container.querySelectorAll('.ws-rail'),rail=>
+      [rail.parentElement,rail.scrollLeft<8,rail.scrollLeft+rail.clientWidth>rail.scrollWidth-8]);
+    for (const [wrap,start,end] of data) {
+      wrap.classList.toggle('at-start',start);
+      wrap.classList.toggle('at-end',end);
+    }
+  }
+  let measureFrame;
+  function queueRailMeasure() {
+    cancelAnimationFrame(measureFrame);
+    measureFrame=requestAnimationFrame(()=>measureRails(main()));
+  }
+  window.addEventListener('resize',queueRailMeasure,{passive:true});
+  motion.addEventListener?.('change',()=>{ if(motion.matches) reveal?.disconnect(); });
   function paint(force) {
     removeFinishedFavorites();
     if (W.view === 'conta') return;
@@ -3570,20 +3786,24 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const html = `<div class="ws-page ws-p-${W.view}">${pageHTML()}</div>`;
     if (!force && html === W.lastHTML) { if (W.view === 'jogo' && !mini) syncMini(); return; }
     const catScroll = m.querySelector('.ws-cat-strip')?.scrollLeft || 0;
-    const scrolls = [...m.querySelectorAll('.ws-row')].map((r) => [r.dataset.row, (r.querySelector('.ws-rail') || {}).scrollLeft || 0]);
+    const scrolls = new Map();
+    if (W.lastHTML) for (const rail of m.querySelectorAll('.ws-row .ws-rail')) {
+      if (rail.scrollLeft) scrolls.set(rail.closest('.ws-row').dataset.row,rail.scrollLeft);
+    }
     const act = document.activeElement, focusSel = act && m.contains(act) ? ['data-key', 'data-channel', 'data-day', 'data-sport', 'data-filter', 'data-cat', 'data-comp', 'id'].map((a) => [a, act.getAttribute(a)]).find((x) => x[1]) : null;
     const oldMatch = m.querySelector('.ws-match');
     const first = !W.lastHTML;
+    if (first && !W.arg.startsWith('ver/')) W.gridBatch=null;
     W.lastHTML = html;
     // troca só os blocos que mudaram (o destaque e as fileiras não piscam)
     const tpl = document.createElement('template'); tpl.innerHTML = html;
     const fresh = tpl.content.firstElementChild, page = m.firstElementChild;
-    const blocks = [...fresh.children].map((el) => el.outerHTML);
+    const incomingBlocks = [...fresh.children], blocks = incomingBlocks.map(el=>el.outerHTML);
     if (!first && page && page.className === fresh.className && W.blocks && W.blocks.length === blocks.length) {
       const kids = [...page.children];
       blocks.forEach((b, i) => {
         if (b === W.blocks[i] || !kids[i]) return;
-        const replacement = fresh.children[i];
+        const replacement = incomingBlocks[i];
         if (kids[i] === oldMatch && replacement?.matches('.ws-match') && oldMatch.querySelector('#ws-mini')?.dataset.game === W.arg) {
           // Atualizar o placar sem desconectar o iframe nem reiniciar o vídeo.
           oldMatch.querySelector('.ws-match-main').replaceWith(replacement.querySelector('.ws-match-main'));
@@ -3594,7 +3814,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
             if (incoming.querySelector('.ws-player-box').compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING) side.prepend(el);
             else side.append(el);
           }
-        } else kids[i].replaceWith(document.createRange().createContextualFragment(b));
+        } else kids[i].replaceWith(replacement);
       });
     } else {
       m.replaceChildren(fresh);
@@ -3604,12 +3824,16 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     const strip = m.querySelector('.ws-cat-strip');
     if (strip && catScroll) strip.scrollLeft = catScroll;
     if (W.view === 'jogo') syncMini();
-    scrolls.forEach(([t, x]) => { const r = [...m.querySelectorAll('.ws-row')].find((el) => el.dataset.row === t); const rail = r && r.querySelector('.ws-rail'); if (rail) rail.scrollLeft = x; });
+    if (scrolls.size) for (const row of m.querySelectorAll('.ws-row')) {
+      const x=scrolls.get(row.dataset.row), rail=x && row.querySelector('.ws-rail');
+      if (rail && rail.scrollLeft!==x) rail.scrollLeft=x;
+    }
     if (focusSel) { const el = m.querySelector(`[${focusSel[0]}="${CSS.escape(focusSel[1])}"]`); if (el) { try { el.focus({ preventScroll: true }); if (el.tagName === 'INPUT') { const v = el.value; el.setSelectionRange(v.length, v.length); } } catch (_) {} } }
-    m.querySelectorAll('.ws-rail').forEach(railState);
+    queueRailMeasure();
     watchGrid();
     paintVodHero();
-    m.querySelectorAll('img').forEach((im) => { im.addEventListener('error', () => { const c = im.closest('.ws-crest'); if (c) { c.classList.add('ws-crest-txt'); c.textContent = '•'; } else im.remove(); }, { once: true }); });
+    reveal?.disconnect();
+    watchEntrances(m);
     accountButton();
   }
   function railState(rail) { const wrap = rail.parentElement; if (!wrap) return; wrap.classList.toggle('at-start', rail.scrollLeft < 8); wrap.classList.toggle('at-end', rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8); }
@@ -3818,8 +4042,8 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
         selected.scrollIntoView({inline:'nearest',block:'nearest'});
       }
     }
-    else if (d.hero) { W.heroIndex = +d.hero; paint(true); }
-    else if (d.rail) { const rail = t.parentElement.querySelector('.ws-rail'); rail.scrollBy({ left: +d.rail * rail.clientWidth * 0.85, behavior: 'smooth' }); }
+    else if (d.hero != null) switchHero(+d.hero);
+    else if (d.rail) { const rail = t.parentElement.querySelector('.ws-rail'); rail.scrollBy({ left: +d.rail * rail.clientWidth * 0.85, behavior: smooth() }); }
     else if (d.miniPlay != null && d.miniPlay !== '') { miniPlay(+d.miniPlay); }
     else if ('miniFull' in d) {
       if (!mini) miniPlay(0);
@@ -3860,8 +4084,12 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
   };
   const baseRender = render;
   let boardSig = '';
+  render = function () {
+    // Apenas a conta ainda usa o conteúdo da interface antiga.
+    if (state.view==='conta' || state.view==='addons') baseRender();
+    ensureBoards(); scheduleRefresh();
+  };
   function ensureBoards() { const sig = todayLeagues().map((l) => l.join('/')).join(','); if (sig !== boardSig) { boardSig = sig; loadBoards(ymd(new Date())); } }
-  render = function () { baseRender(); ensureBoards(); scheduleRefresh(); };
   const basePaintEntry = paintLibraryEntry;
   let catalogCheck;
   paintLibraryEntry = function (entry) { basePaintEntry(entry); catalogCheck?.(); scheduleRefresh(); };
@@ -3872,7 +4100,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     if (W.view === 'favoritos') loadBoards(ymd(new Date()));
     const live = W.view === 'agenda' || W.view === 'inicio' || W.view === 'jogo';
     if (live) { loadBoards(ymd(new Date(Date.now() + (W.view === 'agenda' ? W.day : 0) * 864e5))); if (W.view === 'jogo') { if (!mini && !document.querySelector('#ws-mini[data-failed]')) refreshMatch(); const g = findGame(W.arg); if (g && g.espn && !g.espn.kind) summary(g.espn).then(scheduleRefresh); } }
-    scheduleRefresh();
+    if (live || W.view==='canais' || W.view==='favoritos' || W.view==='busca') scheduleRefresh();
   }, 30000);
 
   // ---------- página do título (detalhe) com destaque no topo ----------
@@ -3922,8 +4150,8 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       area.innerHTML='<div><h3>'+label+'</h3><button type="button" aria-label="Voltar em '+label+'">'+ic('left')+'</button><button type="button" aria-label="Avançar em '+label+'">'+ic('right')+'</button></div><div class="ws-shelf">'+content+'</div>';
       const rail = area.lastElementChild, [prev,next] = area.querySelectorAll('button');
       const update = ()=>{prev.disabled=rail.scrollLeft<2;next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2;};
-      prev.onclick=()=>rail.scrollBy({left:-rail.clientWidth*.8,behavior:'smooth'});
-      next.onclick=()=>rail.scrollBy({left:rail.clientWidth*.8,behavior:'smooth'});
+      prev.onclick=()=>rail.scrollBy({left:-rail.clientWidth*.8,behavior:smooth()});
+      next.onclick=()=>rail.scrollBy({left:rail.clientWidth*.8,behavior:smooth()});
       rail.addEventListener('scroll',update,{passive:true});
       if (typeof ResizeObserver==='function') new ResizeObserver(update).observe(rail);
       box.append(area); requestAnimationFrame(update);
@@ -4054,7 +4282,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     if (target) {
       target.tabIndex = -1;
       (target.querySelector('select,button') || target).focus({ preventScroll: true });
-      target.scrollIntoView({behavior:'smooth',block:'start'});
+      target.scrollIntoView({behavior:smooth(),block:'start'});
     }
   }
   let pendingPlay = null;
@@ -4069,8 +4297,17 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       if (hero) hero.remove();
       hero = document.createElement('section'); hero.className = 'ws-dh'; hero.dataset.key = it.key;
       const meta = [it.type === 'series' ? 'Série' : 'Filme', it.year, ...(it.genres || []).slice(0, 2)].filter(Boolean);
-      hero.innerHTML = `<img class="ws-dh-bg" alt="" referrerpolicy="no-referrer"><div class="ws-dh-shade"></div><button class="ws-dh-x" data-dh="close" aria-label="Fechar">${ic('close')}</button><div class="ws-dh-copy"><p class="ws-vh-kick">${meta.map(h).join(' · ')}</p><img class="ws-dh-logo" alt="" hidden referrerpolicy="no-referrer"><h2 class="ws-dh-title">${h(it.title)}</h2><div class="ws-vh-actions"><button class="ws-btn ws-btn-primary" data-dh="play">${ic('play')}<span>${h(label)}</span></button><button class="ws-btn ws-btn-glass" data-dh="fav" aria-pressed="${saved}">${ic(saved ? 'check' : 'plus')}<span>Minha lista</span></button>${it.type === 'series' ? `<button class="ws-btn ws-btn-glass" data-dh="more">Episódios</button>` : `<button class="ws-btn ws-btn-glass" data-dh="more">Fontes</button>`}</div><p class="ws-dh-status" hidden></p><p class="ws-dh-syn">${h(it.description || '')}</p></div>`;
-      dialog.prepend(hero);
+      hero.innerHTML = `<img class="ws-dh-bg" alt="" referrerpolicy="no-referrer"><div class="ws-dh-shade"></div><div class="ws-dh-copy"><p class="ws-vh-kick">${meta.map(h).join(' · ')}</p><img class="ws-dh-logo" alt="" hidden referrerpolicy="no-referrer"><h2 class="ws-dh-title">${h(it.title)}</h2><div class="ws-vh-actions"><button class="ws-btn ws-btn-primary" data-dh="play">${ic('play')}<span>${h(label)}</span></button><button class="ws-btn ws-btn-glass" data-dh="fav" aria-pressed="${saved}">${ic(saved ? 'check' : 'plus')}<span>Minha lista</span></button>${it.type === 'series' ? `<button class="ws-btn ws-btn-glass" data-dh="more">Episódios</button>` : `<button class="ws-btn ws-btn-glass" data-dh="more">Fontes</button>`}</div><p class="ws-dh-status" hidden></p><p class="ws-dh-syn">${h(it.description || '')}</p></div>`;
+      let pin = dialog.querySelector('.ws-close-pin');
+      if (!pin) {
+        pin=document.createElement('div');
+        pin.className='ws-close-pin';
+        pin.innerHTML=`<button type="button" class="ws-dh-x" data-dh="close" aria-label="Fechar">${ic('close')}</button>`;
+      }
+      const resetScroll=dialog.dataset.wsTitle!==it.key;
+      dialog.dataset.wsTitle=it.key;
+      dialog.prepend(pin,hero);
+      if (resetScroll) dialog.scrollTop=0;
       fillDetails(hero,it).catch(()=>{});
       findArt(it).then((art) => {
         if (!hero.isConnected) return; const bg = bigImg(art.background || it.background || it.image);
@@ -4081,7 +4318,8 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
     } else {
       const fav = hero.querySelector('[data-dh="fav"]');
       if (fav && fav.getAttribute('aria-pressed') !== String(saved)) { fav.setAttribute('aria-pressed', saved); fav.innerHTML = ic(saved ? 'check' : 'plus') + '<span>Minha lista</span>'; }
-      if (dialog.firstElementChild !== hero) dialog.prepend(hero);
+      const pin=dialog.querySelector('.ws-close-pin');
+      if (pin && pin.nextElementSibling!==hero) pin.after(hero);
     }
     if (pendingPlay && pendingPlay.dialog === dialog) tryPlay(dialog, true);
   }
@@ -4295,7 +4533,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       if (!dialog.open || !dialog.dataset.waitSources || dialog.dataset.waitSources !== detailItem(dialog)?.key) return;
       moreSources(dialog);
     }).observe(dialog, {childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
-    dialog.addEventListener('close', () => { delete dialog.dataset.waitSources; pendingPlay = null; dialog.classList.remove('ws-detail'); const hero = dialog.querySelector('.ws-dh'); if (hero) hero.remove(); });
+    dialog.addEventListener('close', () => { delete dialog.dataset.waitSources; delete dialog.dataset.wsTitle; pendingPlay = null; dialog.classList.remove('ws-detail'); const hero = dialog.querySelector('.ws-dh'); if (hero) hero.remove(); dialog.querySelector('.ws-close-pin')?.remove(); });
   });
 
   // ---------- início ----------
@@ -4370,6 +4608,7 @@ paintLibraryEntry=function(entry){cinemaPaint(entry);if(document.querySelector('
       if (!R.classList.contains('ws-starting')) return;
       main().querySelector('.ws-enter')?.classList.remove('ws-enter');
       R.classList.remove('ws-starting');
+      watchEntrances(main());
       boot?.remove();
       if (main().querySelector('#ws-vh')) rotateHero();
     }
